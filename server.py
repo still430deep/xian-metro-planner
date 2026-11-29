@@ -73,7 +73,7 @@ def render_results(start,end,selected):
 
 LINE_COLORS = {"1号线":"#1873a8","2号线":"#d84a4e","3号线":"#c04488","4号线":"#139d8a","5号线":"#93ad29","6号线":"#665a98","7号线":"#dbb629","8号线":"#ddb31e","9号线":"#ee9825","10号线":"#188e59","14号线":"#05a4bf","15号线":"#ca678a","16号线":"#e47751","西户线":"#89507d"}
 
-def render_route_display(plan):
+def render_route_display(plan, full_line=False):
     stations, lines = plan["stations"], plan["lines"]
     if not stations:
         return ""
@@ -93,9 +93,12 @@ def render_route_display(plan):
         nodes.append(f'<li class="route-stop {node_class}" style="--stop-color:{color}"><span class="route-dot"></span><b>{escape(station)}</b><small>{role}</small></li>')
     track = "".join(nodes)
     line_names = " · ".join(dict.fromkeys(lines))
-    return (f'<section class="route-display" aria-label="规划站点导览"><div class="display-heading"><span>行程导乘预览 <small>ROUTE DISPLAY</small></span><span>{len(stations)}站 · {escape(line_names)}</span></div>'
-            f'<div class="display-callouts"><div><small>出发站</small><b>{escape(stations[0])}</b></div><div class="display-next"><small>下一站（规划）</small><b>{escape(next_station)}</b><span>{escape(first_line)}</span></div><div><small>终点站</small><b>{escape(stations[-1])}</b></div></div>'
-            f'<div class="route-track-scroll"><ol class="route-track">{track}</ol></div><p class="display-note">站点顺序与换乘提示 · 这是路线预览，不代表列车实时位置</p></section>')
+    heading = "全线站点导览" if full_line else "行程导乘预览"
+    next_label = "后续站点" if full_line else "下一站（规划）"
+    note = "线路站序示意；实际行车方向请以车站指引为准" if full_line else "站点顺序与换乘提示 · 这是路线预览，不代表列车实时位置"
+    return (f'<section class="route-display {"full-line-display" if full_line else ""}" aria-label="站点导览"><div class="display-heading"><span>{heading} <small>ROUTE DISPLAY</small></span><span>{len(stations)}站 · {escape(line_names)}</span></div>'
+            f'<div class="display-callouts"><div><small>起点站</small><b>{escape(stations[0])}</b></div><div class="display-next"><small>{next_label}</small><b>{escape(next_station)}</b><span>{escape(first_line)}</span></div><div><small>终点站</small><b>{escape(stations[-1])}</b></div></div>'
+            f'<div class="route-track-scroll"><ol class="route-track">{track}</ol></div><p class="display-note">{note}</p></section>')
 
 def render_lines():
     out=[]
@@ -103,6 +106,16 @@ def render_lines():
         sym="户" if line=="西户线" else line.replace("号线","")
         stops="".join(f'<span>{escape(s)}</span>' for s in info["stations"])
         out.append(f'<details class="line-item"><summary><span class="line-symbol line-{i}">{sym}</span><b>{line}</b><small>{len(info["stations"])} 站</small><i>＋</i></summary><div class="line-stops">{stops}</div></details>')
+    return "".join(out)
+
+def render_line_guides():
+    out = []
+    for index, (line, info) in enumerate(LINES.items(), 1):
+        stations = info["stations"]
+        line_path = [line] * max(0, len(stations) - 1)
+        symbol = "户" if line == "西户线" else line.replace("号线", "")
+        loop = " · 环线" if info.get("loop") else ""
+        out.append(f'<details class="guide-line"><summary><span class="line-symbol line-{index}">{escape(symbol)}</span><b>{escape(line)}</b><small>{len(stations)}站{loop}</small><i>展开站序＋</i></summary>{render_route_display({"stations": stations, "lines": line_path}, full_line=True)}</details>')
     return "".join(out)
 
 def load_messages():
@@ -167,6 +180,7 @@ class Handler(SimpleHTTPRequestHandler):
         message_status = ('<p class="form-status success" role="status">感谢建议，留言已发布。</p>' if status == 'success' else '<p class="form-status error" role="status">请填写建议内容后再提交。</p>' if status == 'invalid' else '')
         html=html.replace('{{RESULTS}}',render_results(start,end,selected)).replace('{{LINES}}',render_lines())
         html=html.replace('{{GUESTBOOK}}',render_guestbook()).replace('{{MESSAGE_STATUS}}',message_status)
+        html=html.replace('{{LINE_GUIDES}}',render_line_guides())
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
     def log_message(self,format,*args): pass
 
