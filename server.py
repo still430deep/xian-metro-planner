@@ -1,8 +1,10 @@
 """Python standard-library web server for Xi'an metro route planning."""
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 from html import escape
+from datetime import datetime
+from threading import Lock
 import json, heapq, os
 
 ROOT = Path(__file__).resolve().parent
@@ -18,6 +20,8 @@ for line, info in LINES.items():
         EDGES.append({"from": a, "to": b, "line": line, "distance_km": info["km"] / n,
                       "minutes": info["minutes"] / n, "estimated": True})
 STATIONS = sorted({s for x in LINES.values() for s in x["stations"]})
+GUESTBOOK_PATH = Path(os.environ.get("GUESTBOOK_PATH", ROOT / "data" / "guestbook.json"))
+GUESTBOOK_LOCK = Lock()
 GRAPH = {}
 for e in EDGES:
     GRAPH.setdefault(e["from"], []).append((e["to"], e))
@@ -75,6 +79,37 @@ def render_lines():
         out.append(f'<details class="line-item"><summary><span class="line-symbol line-{i}">{sym}</span><b>{line}</b><small>{len(info["stations"])} 站</small><i>＋</i></summary><div class="line-stops">{stops}</div></details>')
     return "".join(out)
 
+def load_messages():
+    try:
+        with GUESTBOOK_LOCK:
+            rows = json.loads(GUESTBOOK_PATH.read_text(encoding="utf-8"))
+        return rows if isinstance(rows, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+def save_message(name, message):
+    GUESTBOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with GUESTBOOK_LOCK:
+        try:
+            rows = json.loads(GUESTBOOK_PATH.read_text(encoding="utf-8"))
+            if not isinstance(rows, list): rows = []
+        except (OSError, json.JSONDecodeError):
+            rows = []
+        rows.insert(0, {"name": name, "message": message,
+                        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")})
+        GUESTBOOK_PATH.write_text(json.dumps(rows[:100], ensure_ascii=False, indent=2), encoding="utf-8")
+
+def render_guestbook():
+    rows = load_messages()[:8]
+    if rows:
+        cards = "".join(
+            f'<article class="message-card"><div class="message-meta"><b>{escape(str(row.get("name", "乘客")))}</b><time>{escape(str(row.get("created_at", "")))}</time></div><p>{escape(str(row.get("message", "")))}</p></article>'
+            for row in rows
+        )
+    else:
+        cards = '<div class="message-empty"><span>✳</span><p>留言板刚刚开放，欢迎留下第一条建议。</p></div>'
+    return cards
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
     def do_GET(self):
@@ -82,16 +117,30 @@ class Handler(SimpleHTTPRequestHandler):
             return super().do_GET()
         self.page("", "", [])
     def do_POST(self):
-        n=int(self.headers.get('Content-Length','0')); form=parse_qs(self.rfile.read(n).decode('utf-8'))
+        n = min(int(self.headers.get('Content-Length', '0')), 20000)
+        form = parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'))
+        if urlsplit(self.path).path == '/message':
+            name = form.get('name', [''])[0].strip()[:24] or '西安乘客'
+            message = form.get('message', [''])[0].strip()[:500]
+            honeypot = form.get('website', [''])[0].strip()
+            if message and not honeypot:
+                save_message(name, message)
+                status = 'success'
+            else:
+                status = 'invalid'
+            self.page('', '', [], status)
+            return
         self.page(form.get('start',[''])[0].strip(),form.get('end',[''])[0].strip(),form.get('preferences',[]))
-    def page(self,start,end,selected):
+    def page(self,start,end,selected,status=''):
         html=(ROOT/'index.html').read_text(encoding='utf-8')
         html=html.replace('{{START}}',escape(start,quote=True)).replace('{{END}}',escape(end,quote=True))
         html=html.replace('{{STATIONS}}',''.join(f'<option value="{escape(s,quote=True)}"></option>' for s in STATIONS))
         html=html.replace('{{CHECK_TRANSFERS}}','checked' if not selected or 'fewest_transfers' in selected else '')
         html=html.replace('{{CHECK_TIME}}','checked' if not selected or 'fastest_time' in selected else '')
         html=html.replace('{{CHECK_DISTANCE}}','checked' if not selected or 'shortest_distance' in selected else '')
+        message_status = ('<p class="form-status success" role="status">感谢建议，留言已发布。</p>' if status == 'success' else '<p class="form-status error" role="status">请填写建议内容后再提交。</p>' if status == 'invalid' else '')
         html=html.replace('{{RESULTS}}',render_results(start,end,selected)).replace('{{LINES}}',render_lines())
+        html=html.replace('{{GUESTBOOK}}',render_guestbook()).replace('{{MESSAGE_STATUS}}',message_status)
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
     def log_message(self,format,*args): pass
 
