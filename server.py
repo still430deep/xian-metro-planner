@@ -67,9 +67,35 @@ def render_results(start,end,selected):
     cards=[]
     for i,p in enumerate(plans):
         lines="".join(f'<span class="line-tag">{escape(x)}</span>' for x in dict.fromkeys(p["lines"]))
-        cards.append(f'<article class="plan {"plan-featured" if i==0 else ""}"><div class="plan-head"><div><span class="plan-kicker">{"推荐方案" if i==0 else "备选方案"}</span><strong>{p["label"]}</strong></div><span class="duration">{p["minutes"]}<small>分钟</small></span></div><div class="plan-stats"><span><b>{p["km"]}</b> 公里</span><span><b>{p["transfers"]}</b> 次换乘</span><span class="fare"><b>约 {p["fare"]}</b> 元</span></div><div class="line-tags">{lines}</div><div class="itinerary"><div class="itinerary-start"><i></i><strong>{escape(p["stations"][0])}</strong></div><div class="itinerary-middle"><span>{max(0,len(p["stations"])-2)} 站 · {" / ".join(dict.fromkeys(p["lines"]))}</span></div><div class="itinerary-end"><i></i><strong>{escape(p["stations"][-1])}</strong></div><details><summary>查看完整站序</summary><div class="station-list">{"<i>›</i>".join(escape(x) for x in p["stations"])}</div></details></div></article>')
+        cards.append(f'<article class="plan {"plan-featured" if i==0 else ""}"><div class="plan-head"><div><span class="plan-kicker">{"推荐方案" if i==0 else "备选方案"}</span><strong>{p["label"]}</strong></div><span class="duration">{p["minutes"]}<small>分钟</small></span></div><div class="plan-stats"><span><b>{p["km"]}</b> 公里</span><span><b>{p["transfers"]}</b> 次换乘</span><span class="fare"><b>约 {p["fare"]}</b> 元</span></div><div class="line-tags">{lines}</div>{render_route_display(p)}<div class="itinerary"><details><summary>查看文字站序</summary><div class="station-list">{"<i>›</i>".join(escape(x) for x in p["stations"])}</div></details></div></article>')
     body="".join(cards) if cards else '<div class="empty-state"><span>⌕</span><strong>未找到可用路线</strong><p>请检查站名后重试。</p></div>'
-    return f'<section class="results-section"><div class="results-heading"><div><p class="eyebrow">ROUTE OPTIONS</p><h2>为你找到的方案</h2></div><span>{len(plans)} 个方案</span></div><p class="query-summary">{escape(start)} → {escape(end)}</p><div class="plans">{body}</div><p class="estimate-note">用时、区间里程为估算值；票价按当前票制计算，乘车信息请以现场为准。</p></section>'
+    return f'<section class="results-section" id="results"><div class="results-heading"><div><p class="eyebrow">ROUTE OPTIONS</p><h2>为你找到的方案</h2></div><span>{len(plans)} 个方案</span></div><p class="query-summary">{escape(start)} → {escape(end)}</p><div class="plans">{body}</div><p class="estimate-note">用时、区间里程为估算值；票价按当前票制计算，乘车信息请以现场为准。</p></section>'
+
+LINE_COLORS = {"1号线":"#1873a8","2号线":"#d84a4e","3号线":"#c04488","4号线":"#139d8a","5号线":"#93ad29","6号线":"#665a98","7号线":"#dbb629","8号线":"#ddb31e","9号线":"#ee9825","10号线":"#188e59","14号线":"#05a4bf","15号线":"#ca678a","16号线":"#e47751","西户线":"#89507d"}
+
+def render_route_display(plan):
+    stations, lines = plan["stations"], plan["lines"]
+    if not stations:
+        return ""
+    next_station = stations[1] if len(stations) > 1 else stations[0]
+    first_line = lines[0] if lines else ""
+    nodes = []
+    for index, station in enumerate(stations):
+        if index == 0:
+            role, node_class = "起点", "route-stop-origin"
+        elif index == len(stations) - 1:
+            role, node_class = "终点", "route-stop-terminal"
+        elif index < len(lines) and lines[index - 1] != lines[index]:
+            role, node_class = "换乘", "route-stop-transfer"
+        else:
+            role, node_class = "途经", ""
+        color = LINE_COLORS.get(lines[min(index, len(lines)-1)], "#a23d69") if lines else "#a23d69"
+        nodes.append(f'<li class="route-stop {node_class}" style="--stop-color:{color}"><span class="route-dot"></span><b>{escape(station)}</b><small>{role}</small></li>')
+    track = "".join(nodes)
+    line_names = " · ".join(dict.fromkeys(lines))
+    return (f'<section class="route-display" aria-label="规划站点导览"><div class="display-heading"><span>行程导乘预览 <small>ROUTE DISPLAY</small></span><span>{len(stations)}站 · {escape(line_names)}</span></div>'
+            f'<div class="display-callouts"><div><small>出发站</small><b>{escape(stations[0])}</b></div><div class="display-next"><small>下一站（规划）</small><b>{escape(next_station)}</b><span>{escape(first_line)}</span></div><div><small>终点站</small><b>{escape(stations[-1])}</b></div></div>'
+            f'<div class="route-track-scroll"><ol class="route-track">{track}</ol></div><p class="display-note">站点顺序与换乘提示 · 这是路线预览，不代表列车实时位置</p></section>')
 
 def render_lines():
     out=[]
