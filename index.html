@@ -12,8 +12,11 @@
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="返回首页">
-        <span class="brand-mark"><i></i><i></i><i></i></span>
-        <span><b>XI'AN METRO</b><small>ROUTE · STATION · CITY</small></span>
+        <span class="brand-mark" aria-label="行西线路徽记">
+          <b class="mark-xing">行</b><b class="mark-xi">西</b>
+          <svg class="mark-route" viewBox="0 0 48 12" aria-hidden="true"><path d="M3 8 C10 8 10 3 17 3 S24 9 31 7 S38 3 45 4"/><circle cx="4" cy="8" r="2"/><circle cx="23" cy="6" r="2"/><circle cx="44" cy="4" r="2"/></svg>
+        </span>
+        <span class="brand-copy"><b>行西</b><small>长安地铁 · 一站一程</small></span>
       </a>
       <nav class="top-actions" aria-label="主功能">
         {{NAV_ITEMS}}
