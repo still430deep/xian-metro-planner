@@ -1,15 +1,32 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8faf9"><title>行西 · 西安地铁路线规划</title><link rel="stylesheet" href="/static/styles.css"></head><body><main class="app-shell">
-<header class="topbar"><a class="brand" href="/"><span class="brand-mark">X</span><span><b>行西</b><small>XI'AN METRO GUIDE</small></span></a><nav class="top-actions"><span class="network-live"><i></i>线网规划</span><a href="#lines">线路</a><a href="#station-guides">站序导览</a><a href="#guestbook">留言</a></nav></header>
-<div class="intro-grid"><section class="hero"><p class="eyebrow">XI'AN · METRO ROUTE PLANNER</p><h1>把长安，<em>一站一站走近。</em></h1><p class="hero-copy">一张看得清的线路图，一段更从容的西安旅程。</p><div class="hero-pills"><span>14条线路导览</span><span>多方案路线比较</span><span>西户线已收录</span></div></section>
-<section class="search-card"><div class="section-heading"><div><span class="step-no">01</span><div><p class="eyebrow">YOUR JOURNEY</p><h2>规划一段行程</h2></div></div><span class="badge">西安线网</span></div>
-<form method="post" action="/route"><div class="station-stack"><label class="station-field"><span class="field-dot start-dot"></span><span class="field-label">出发</span><input name="start" list="stationList" placeholder="输入出发车站" autocomplete="off" required value="{{START}}"></label><div class="route-connector"><span></span></div><label class="station-field"><span class="field-dot end-dot"></span><span class="field-label">到达</span><input name="end" list="stationList" placeholder="输入到达车站" autocomplete="off" required value="{{END}}"></label></div>
-<datalist id="stationList">{{STATIONS}}</datalist><fieldset class="preference"><legend>按你的偏好推荐</legend><label><input type="checkbox" name="preferences" value="fewest_transfers" {{CHECK_TRANSFERS}}><span><b>⇄</b> 少换乘</span></label><label><input type="checkbox" name="preferences" value="fastest_time" {{CHECK_TIME}}><span><b>◷</b> 时间较快</span></label><label><input type="checkbox" name="preferences" value="shortest_distance" {{CHECK_DISTANCE}}><span><b>⌁</b> 距离较短</span></label></fieldset><button class="primary-button">搜索路线 <span>→</span></button></form>
-<div class="search-foot"><span>14条线路可查</span><span>含西户线</span><span>路线偏好自由选</span></div></section></div>
-{{RESULTS}}
-<div class="reference-grid">
-<section class="network-card" id="lines"><div class="section-heading"><div><span class="step-no">02</span><div><p class="eyebrow">XI'AN NETWORK</p><h2>认识西安地铁</h2></div></div><span class="badge">14条线路</span></div><p class="network-copy">按线路浏览站点，换乘站会出现在多条线路中。</p><div class="line-grid">{{LINES}}</div></section>
-<section class="station-guides-card" id="station-guides"><div class="section-heading"><div><span class="step-no">03</span><div><p class="eyebrow">STATION BY STATION</p><h2>逐站看线路</h2></div></div><span class="badge">车厢导乘屏样式</span></div><p class="network-copy">展开任意线路，按站点顺序查看全线导览；查询路线后，也可在方案卡片里查看本次行程的逐站图。</p><div class="guide-lines">{{LINE_GUIDES}}</div></section>
-</div>
-<section class="guestbook-card" id="guestbook"><div class="wall-header"><div class="section-heading"><div><span class="step-no">04</span><div><p class="eyebrow">PASSENGER VOICES</p><h2>行西留言墙</h2></div></div><span class="badge">{{MESSAGE_COUNT}} 张便签</span></div><p class="network-copy">把你的路线体验贴在这里，让每条建议都能被看见。</p>{{MESSAGE_STATUS}}</div><div class="message-wall"><div class="wall-toolbar"><form class="wall-search" method="get" action="/"><span>⌕</span><input type="search" name="q" value="{{GUESTBOOK_QUERY}}" placeholder="搜索留言…"><button type="submit">搜索</button></form><a class="wall-tool" href="#latest-note" aria-label="定位到最新留言">◎<small>最新</small></a><a class="wall-tool" href="#compose" aria-label="写一条留言">✎<small>写留言</small></a><details class="compose-details" id="compose"><summary aria-label="添加便签">＋</summary><form class="guestbook-form" method="post" action="/message"><h3>贴一张新便签</h3><label>怎么称呼你<input name="name" maxlength="24" placeholder="昵称（选填）" autocomplete="nickname"></label><label>你的建议<textarea name="message" maxlength="500" rows="4" required placeholder="写下你想改进的地方…"></textarea></label><label class="guestbook-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="guestbook-actions"><span>最多500字 · 留言会公开显示，请勿填写隐私信息</span><button class="primary-button" type="submit">贴上留言 <span>→</span></button></div></form></details><span class="wall-count">{{MESSAGE_COUNT}}</span></div><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-75"><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-100" checked><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-125"><div class="wall-canvas"><div class="message-list" id="latest-note">{{GUESTBOOK}}</div></div><div class="zoom-control" aria-label="便签墙缩放"><label for="zoom-75" title="缩小">−</label><label for="zoom-100" title="恢复默认大小">100%</label><label for="zoom-125" title="放大">＋</label></div><div class="wall-status"><span>留言都会公开显示</span><span>点按 ＋ 添加便签</span><span>共 {{MESSAGE_COUNT}} 条</span></div></div></section>
-<section class="data-note"><span class="note-icon">i</span><p><b>关于路线数据</b><br>站序参考 MetroMan 公开清单；相邻站里程由线路总里程均分估算，时间由全程时间折算。8号线全程票价按6元规则单独处理。留言暂存于服务本地，免费托管重启或重新部署后可能清空。</p></section><footer><span class="footer-brand">行西 <i>·</i> Xi'an Metro</span><span>为古城出行，添一份从容。</span><div class="author-credit">作者联系方式：微信 <b>Still325Deep</b><span aria-hidden="true"> · </span>GitHub <a href="https://github.com/still430deep" target="_blank" rel="noopener noreferrer">still430deep</a></div></footer></main></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f4f5">
+  <meta name="description" content="行西，专注西安地铁出行的路线规划与站序导览。">
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="行西首页">
+        <span class="brand-mark">X</span>
+        <span><b>行西</b><small>XI'AN METRO GUIDE</small></span>
+      </a>
+      <nav class="top-actions" aria-label="主功能">
+        {{NAV_ITEMS}}
+      </nav>
+    </header>
+    <div class="page-content">{{PAGE_CONTENT}}</div>
+    <section class="data-note"><span class="note-icon">i</span><p><b>关于路线数据</b><br>站序参考公开线路清单；相邻站里程与时间为估算值。8号线票价按全程6元规则单独计算，乘车信息请以现场为准。留言暂存于服务本地，免费托管重启或重新部署后可能清空。</p></section>
+    <footer>
+      <span class="footer-brand">行西 <i>·</i> Xi'an Metro</span>
+      <span>为古城出行，添一份从容。</span>
+      <div class="author-credit">作者联系方式：微信 <b>Still325Deep</b><span aria-hidden="true"> · </span>GitHub <a href="https://github.com/still430deep" target="_blank" rel="noopener noreferrer">still430deep</a></div>
+    </footer>
+  </main>
+</body>
+</html>
 
