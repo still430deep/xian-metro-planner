@@ -152,13 +152,58 @@ def render_guestbook(query=""):
         cards = '<div class="message-empty"><span>✳</span><p>暂时没有匹配的留言，来贴上第一张便签吧。</p></div>'
     return cards
 
+def render_home():
+    return f'''
+    <section class="home-hero">
+      <div class="home-copy">
+        <p class="eyebrow">A LITTLE MORE THAN A ROUTE</p>
+        <p class="home-index">XI'AN · 01 / 04</p>
+        <h1>下一站，<br><em>是长安的日常。</em></h1>
+        <p class="home-lead">从一张线路图开始，让每一次穿行古城的路，都变得清楚、轻松，也更有温度。</p>
+        <a class="home-cta" href="/planner">开始规划旅程 <span>↗</span></a>
+        <p class="home-scroll"><i></i>向下滚动，认识行西</p>
+      </div>
+      <div class="home-art" aria-label="西安地铁线路的装饰示意图">
+        <div class="art-caption"><span>XI'AN METRO</span><span>TRAVEL, WITH EASE</span></div>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-station station-one">钟楼</div><div class="art-station station-two">小寨</div><div class="art-station station-three">西安北站</div><div class="art-station station-four">纺织城</div>
+        <div class="art-line art-line-a"></div><div class="art-line art-line-b"></div><div class="art-line art-line-c"></div>
+        <span class="art-number">长安<br><b>{len(LINES)}</b><small>LINES</small></span>
+        <span class="art-stamp">把方向交给行西<br>把风景留给自己</span>
+      </div>
+      <div class="home-metric"><span>{len(LINES)}</span><small>条线路 · 含西户线</small><i></i><span>一</span><small>次查询 · 多种出行选择</small></div>
+    </section>
+    <section class="story-intro"><p class="eyebrow">WHY 行西</p><h2>出发之前，<em>心里有数。</em></h2><p>不止告诉你从哪站到哪站。行西把线路、站序和行程方案清清楚楚地放在一起，让陌生的城市交通也能一眼看懂。</p></section>
+    <section class="story-feature feature-route"><div class="feature-visual route-visual"><span class="visual-kicker">01 · PLAN</span><div class="visual-route"><span>出发</span><i></i><b>钟楼</b><i></i><b>小寨</b><i></i><span>抵达</span></div><div class="visual-choice"><b>少换乘</b><span>时间较快</span><span>距离较短</span></div><div class="visual-glow"></div></div><div class="feature-copy"><p class="eyebrow">FIND YOUR WAY</p><h2>每种偏好，<br><em>都有合适的路线。</em></h2><p>输入起点与终点，同时比较少换乘、时间较快、距离较短等方案。路线怎么选，由你决定。</p><a href="/planner" class="text-link">探索路线查询 <span>→</span></a></div></section>
+    <section class="story-feature feature-stations"><div class="feature-copy"><p class="eyebrow">ONE STOP AT A TIME</p><h2>把站序摊开，<br><em>旅程就有了方向。</em></h2><p>沿着线路逐站前行，换乘位置、起点终点都清晰呈现。像车厢里的导乘屏一样，一站一站陪你走。</p><a href="/station-guide" class="text-link">查看逐站导览 <span>→</span></a></div><div class="feature-visual station-visual"><div class="mini-screen"><header><b>行西 · 站序导览</b><span>LINE 4</span></header><div class="mini-stops"><span>西安北站</span><i></i><span>行政中心</span><i></i><strong>钟楼</strong><i></i><span>大雁塔</span><i></i><span>航天新城</span></div><footer><span>当前行程</span><b>下一站 · 大雁塔</b></footer></div><span class="station-sticker">每站都有<br>小小惊喜</span></div></section>
+    <section class="story-feature feature-network"><div class="feature-visual network-visual"><p>THE CITY, CONNECTED</p><div class="network-orb orb-a"></div><div class="network-orb orb-b"></div><div class="network-orb orb-c"></div><div class="network-web web-a"></div><div class="network-web web-b"></div><div class="network-web web-c"></div><span class="network-label">西安 · 地铁线网</span></div><div class="feature-copy"><p class="eyebrow">A CITY IN LAYERS</p><h2>一座城的脉络，<br><em>慢慢展开。</em></h2><p>浏览西安地铁线路和沿线车站，环线与西户线也在这里。出行信息不再藏在复杂的图里。</p><a href="/lines" class="text-link">浏览线路网络 <span>→</span></a></div></section>
+    <section class="story-values"><div><span>01</span><b>清晰易读</b><p>少一点拥挤，多一点明白。</p></div><div><span>02</span><b>选择自由</b><p>适合你的，才是好路线。</p></div><div><span>03</span><b>一起完善</b><p>每一条建议，都让行西更好。</p></div></section>
+    <section class="home-ending"><p class="eyebrow">YOUR NEXT STOP</p><h2>准备好出发了吗？</h2><p>从你熟悉的站点开始，认识一座更从容的西安。</p><a class="home-cta" href="/planner">开始规划旅程 <span>↗</span></a><a class="ending-note" href="/guestbook">也可以先来留言墙坐坐　↗</a></section>
+    '''
+
+def render_planner(start, end, selected):
+    return f'''<section class="tool-page page-planner"><div class="page-intro"><p class="eyebrow">PLAN A JOURNEY · 01</p><h1>规划一段<em>从容旅程。</em></h1><p>选择起点和终点，按你的偏好比较路线。</p></div><section class="search-card"><div class="section-heading"><div><span class="step-no">01</span><div><p class="eyebrow">YOUR JOURNEY</p><h2>从哪里出发？</h2></div></div><span class="badge">西安线网</span></div><form method="post" action="/planner"><div class="station-stack"><label class="station-field"><span class="field-dot start-dot"></span><span class="field-label">出发</span><input name="start" list="stationList" placeholder="输入出发车站" autocomplete="off" required value="{escape(start, quote=True)}"></label><div class="route-connector"><span></span></div><label class="station-field"><span class="field-dot end-dot"></span><span class="field-label">到达</span><input name="end" list="stationList" placeholder="输入到达车站" autocomplete="off" required value="{escape(end, quote=True)}"></label></div><datalist id="stationList">{''.join(f'<option value="{escape(s, quote=True)}"></option>' for s in STATIONS)}</datalist><fieldset class="preference"><legend>按你的偏好推荐</legend><label><input type="checkbox" name="preferences" value="fewest_transfers" {'checked' if not selected or 'fewest_transfers' in selected else ''}><span><b>⇄</b> 少换乘</span></label><label><input type="checkbox" name="preferences" value="fastest_time" {'checked' if not selected or 'fastest_time' in selected else ''}><span><b>◷</b> 时间较快</span></label><label><input type="checkbox" name="preferences" value="shortest_distance" {'checked' if not selected or 'shortest_distance' in selected else ''}><span><b>⌁</b> 距离较短</span></label></fieldset><button class="primary-button">搜索路线 <span>→</span></button></form><div class="search-foot"><span>{len(LINES)}条线路可查</span><span>含西户线</span><span>多方案比较</span></div></section>{render_results(start, end, selected)}</section>'''
+
+def render_network_page():
+    return f'''<section class="tool-page page-network"><div class="page-intro"><p class="eyebrow">XI'AN NETWORK · 02</p><h1>认识西安<em>地铁线网。</em></h1><p>打开任意线路，看看它经过哪些站点。</p></div><section class="network-card feature-panel"><div class="section-heading"><div><span class="step-no">02</span><div><p class="eyebrow">{len(LINES)} LINES · INCLUDING XI-HU</p><h2>线路网络</h2></div></div><span class="badge">{len(LINES)}条线路</span></div><p class="network-copy">换乘站会出现在多条线路中；线路和站点顺序仅作出行参考。</p><div class="line-grid">{render_lines()}</div></section></section>'''
+
+def render_station_page():
+    return f'''<section class="tool-page page-stations"><div class="page-intro"><p class="eyebrow">STATION BY STATION · 03</p><h1>每一站，<em>都看得清。</em></h1><p>像车厢导乘屏一样，沿着线路查看站序。</p></div><section class="station-guides-card feature-panel"><div class="section-heading"><div><span class="step-no">03</span><div><p class="eyebrow">STATION SEQUENCE</p><h2>逐站导览</h2></div></div><span class="badge">含换乘站提示</span></div><p class="network-copy">展开线路卡片，按顺序预览从首站到末站的每一站。</p><div class="guide-lines">{render_line_guides()}</div></section></section>'''
+
+def render_guestbook_page(query, status):
+    feedback = ('<p class="form-status success visible-status" role="status">感谢建议，留言已发布。</p>' if status == 'success' else '<p class="form-status error visible-status" role="status">请填写建议内容后再提交。</p>' if status == 'invalid' else '')
+    return f'''<section class="tool-page page-guestbook"><div class="page-intro"><p class="eyebrow">PASSENGER VOICES · 04</p><h1>把建议，<em>贴在这里。</em></h1><p>每一张便签，都是让行西继续变好的小小灵感。</p></div><section class="guestbook-card feature-panel"><div class="wall-header"><div class="section-heading"><div><span class="step-no">04</span><div><p class="eyebrow">A WALL OF IDEAS</p><h2>行西留言墙</h2></div></div><span class="badge">{len(load_messages())} 张便签</span></div><p class="network-copy">留言会公开展示，请不要填写个人隐私。</p>{feedback}</div><div class="message-wall"><div class="wall-toolbar"><form class="wall-search" method="get" action="/guestbook"><span>⌕</span><input type="search" name="q" value="{escape(query, quote=True)}" placeholder="搜索留言…"><button type="submit">搜索</button></form><a class="wall-tool" href="#latest-note" aria-label="定位到最新留言">◎<small>最新</small></a><details class="compose-details" id="compose"><summary aria-label="添加便签">＋</summary><form class="guestbook-form" method="post" action="/message"><h3>贴一张新便签</h3><label>怎么称呼你<input name="name" maxlength="24" placeholder="昵称（选填）" autocomplete="nickname"></label><label>你的建议<textarea name="message" maxlength="500" rows="4" required placeholder="写下你想改进的地方…"></textarea></label><label class="guestbook-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="guestbook-actions"><span>最多500字 · 留言会公开显示，请勿填写隐私信息</span><button class="primary-button" type="submit">贴上留言 <span>→</span></button></div></form></details><span class="wall-count">{len(load_messages())}</span></div><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-75"><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-100" checked><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-125"><div class="wall-canvas"><div class="message-list" id="latest-note">{render_guestbook(query)}</div></div><div class="zoom-control" aria-label="便签墙缩放"><label for="zoom-75" title="缩小">−</label><label for="zoom-100" title="恢复默认大小">100%</label><label for="zoom-125" title="放大">＋</label></div><div class="wall-status"><span>留言都会公开显示</span><span>点按 ＋ 添加便签</span><span>共 {len(load_messages())} 条</span></div></div></section></section>'''
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
     def do_GET(self):
         if self.path.startswith('/static/'):
             return super().do_GET()
+        path = urlsplit(self.path).path.rstrip('/') or '/'
         query = parse_qs(urlsplit(self.path).query).get('q', [''])[0].strip()[:80]
-        self.page("", "", [], query=query)
+        views = {'/': 'home', '/planner': 'planner', '/route': 'planner',
+                 '/lines': 'lines', '/station-guide': 'stations', '/guestbook': 'guestbook'}
+        self.page(view=views.get(path, 'home'), query=query)
     def do_POST(self):
         n = min(int(self.headers.get('Content-Length', '0')), 20000)
         form = parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'))
@@ -171,21 +216,29 @@ class Handler(SimpleHTTPRequestHandler):
                 status = 'success'
             else:
                 status = 'invalid'
-            self.page('', '', [], status)
+            self.page(view='guestbook', status=status)
             return
-        self.page(form.get('start',[''])[0].strip(),form.get('end',[''])[0].strip(),form.get('preferences',[]))
-    def page(self,start,end,selected,status='',query=''):
+        self.page(view='planner', start=form.get('start',[''])[0].strip(),
+                  end=form.get('end',[''])[0].strip(), selected=form.get('preferences',[]))
+    def page(self, view='home', start='', end='', selected=None, status='', query=''):
         html=(ROOT/'index.html').read_text(encoding='utf-8')
-        html=html.replace('{{START}}',escape(start,quote=True)).replace('{{END}}',escape(end,quote=True))
-        html=html.replace('{{STATIONS}}',''.join(f'<option value="{escape(s,quote=True)}"></option>' for s in STATIONS))
-        html=html.replace('{{CHECK_TRANSFERS}}','checked' if not selected or 'fewest_transfers' in selected else '')
-        html=html.replace('{{CHECK_TIME}}','checked' if not selected or 'fastest_time' in selected else '')
-        html=html.replace('{{CHECK_DISTANCE}}','checked' if not selected or 'shortest_distance' in selected else '')
-        message_status = ('<p class="form-status success" role="status">感谢建议，留言已发布。</p>' if status == 'success' else '<p class="form-status error" role="status">请填写建议内容后再提交。</p>' if status == 'invalid' else '')
-        html=html.replace('{{RESULTS}}',render_results(start,end,selected)).replace('{{LINES}}',render_lines())
-        html=html.replace('{{GUESTBOOK}}',render_guestbook(query)).replace('{{MESSAGE_STATUS}}',message_status)
-        html=html.replace('{{GUESTBOOK_QUERY}}',escape(query,quote=True)).replace('{{MESSAGE_COUNT}}',str(len(load_messages())))
-        html=html.replace('{{LINE_GUIDES}}',render_line_guides())
+        selected = selected or []
+        content = {'home': lambda: render_home(),
+                   'planner': lambda: render_planner(start, end, selected),
+                   'lines': lambda: render_network_page(),
+                   'stations': lambda: render_station_page(),
+                   'guestbook': lambda: render_guestbook_page(query, status)}.get(view, lambda: render_home())()
+        nav = [('/', '首页', 'home'), ('/planner', '路线查询', 'planner'),
+               ('/lines', '线路网络', 'lines'), ('/station-guide', '逐站导览', 'stations'),
+               ('/guestbook', '留言墙', 'guestbook')]
+        nav_html = ''.join(
+            f'<a class="{("active" if key == view else "")}" href="{href}"{(" aria-current=page" if key == view else "")}>{label}</a>'
+            for href, label, key in nav
+        )
+        titles = {'home': "行西 · 西安地铁出行指南", 'planner': "路线查询 · 行西",
+                  'lines': "线路网络 · 行西", 'stations': "逐站导览 · 行西", 'guestbook': "留言墙 · 行西"}
+        html=html.replace('{{TITLE}}', titles.get(view, titles['home']))
+        html=html.replace('{{NAV_ITEMS}}', nav_html).replace('{{PAGE_CONTENT}}', content)
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
     def log_message(self,format,*args): pass
 
