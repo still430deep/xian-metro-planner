@@ -73,6 +73,18 @@ def render_results(start,end,selected):
 
 LINE_COLORS = {"1号线":"#1873a8","2号线":"#d84a4e","3号线":"#c04488","4号线":"#139d8a","5号线":"#93ad29","6号线":"#665a98","7号线":"#dbb629","8号线":"#ddb31e","9号线":"#ee9825","10号线":"#188e59","14号线":"#05a4bf","15号线":"#ca678a","16号线":"#e47751","西户线":"#89507d"}
 
+def render_station_logo(line, index):
+    if line not in ("1号线", "2号线", "3号线", "4号线"):
+        return ""
+    motifs = (
+        '<path d="M14 48h36M19 48V29l13-9 13 9v19M25 48V35h14v13M10 52h44"/><path d="M20 28h24M25 23l7-5 7 5"/>',
+        '<path d="M13 49h38M18 49V31h28v18M23 31v18m9-18v18m9-18v18M15 27h34l-4-5H19z"/>',
+        '<path d="M12 48h40M17 48V32l9-7 7 7v16M33 48V29l8-8 7 8v19M22 36h8m7-2h8"/><path d="M12 52h40"/>',
+        '<path d="M12 47c8-8 14 8 22 0s14 8 20 0M12 53c8-8 14 8 22 0s14 8 20 0"/><path d="M32 13v13m-6-7h12"/>'
+    )
+    motif = motifs[index % len(motifs)]
+    return f'<span class="station-logo-stamp" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="stamp-frame" d="M13 53V18q0-6 6-6h32v41H13z"/><g class="stamp-art">{motif}</g></svg></span>'
+
 def render_route_display(plan, full_line=False):
     stations, lines = plan["stations"], plan["lines"]
     if not stations:
@@ -89,8 +101,10 @@ def render_route_display(plan, full_line=False):
             role, node_class = "换乘", "route-stop-transfer"
         else:
             role, node_class = "途经", ""
-        color = LINE_COLORS.get(lines[min(index, len(lines)-1)], "#a23d69") if lines else "#a23d69"
-        nodes.append(f'<li class="route-stop {node_class}" style="--stop-color:{color}"><span class="route-dot"></span><b>{escape(station)}</b><small>{role}</small></li>')
+        station_line = lines[min(index, len(lines)-1)] if lines else ""
+        color = LINE_COLORS.get(station_line, "#a23d69")
+        logo = render_station_logo(station_line, index)
+        nodes.append(f'<li class="route-stop {node_class}{" has-station-logo" if logo else ""}" style="--stop-color:{color}"><span class="route-dot"></span>{logo}<b>{escape(station)}</b><small>{role}</small></li>')
     track = "".join(nodes)
     line_names = " · ".join(dict.fromkeys(lines))
     heading = "全线站点导览" if full_line else "行程导乘预览"
@@ -108,18 +122,6 @@ def render_lines():
         out.append(f'<details class="line-item"><summary><span class="line-symbol line-{i}">{sym}</span><b>{line}</b><small>{len(info["stations"])} 站</small><i>＋</i></summary><div class="line-stops">{stops}</div></details>')
     return "".join(out)
 
-def render_line_signatures():
-    cards = []
-    for number in range(1, 5):
-        name = f"{number}号线"
-        info = LINES.get(name)
-        if not info:
-            continue
-        cards.append(
-            f'<article class="signature-card signature-{number}"><span class="signature-art"><i></i><b>{number}</b></span>'
-            f'<span class="signature-label"><b>{name}</b><small>{escape(info["stations"][0])} · {escape(info["stations"][-1])}</small></span></article>'
-        )
-    return ''.join(cards)
 
 def render_line_guides():
     out = []
@@ -167,27 +169,33 @@ def render_guestbook(query=""):
 
 def render_home():
     return f'''
-    <section class="landing-home">
-      <div class="landing-halo halo-a"></div><div class="landing-halo halo-b"></div>
-      <div class="landing-topline"><span>XI'AN · METRO</span><span>FROM HERE, TO EVERYWHERE</span></div>
-      <div class="wordmark" aria-label="行西"><span class="wordmark-xing">行</span><span class="wordmark-xi">西</span><i class="wordmark-route"></i></div>
-      <p class="landing-subtitle">长安一站一程 · 让每次出发都有方向</p>
-      <div class="landing-flow" aria-hidden="true"><span>咸阳西站</span><i></i><b>钟楼</b><i></i><span>小寨</span><i></i><span>纺织城</span><i></i><span>西安东站</span></div>
-      <div class="landing-status"><i></i><span>西安线网已就绪</span><b>{len(LINES)}</b><span>条线路</span><em>·</em><b>{len(STATIONS)}</b><span>座车站</span></div>
-      <a class="landing-cta" href="/planner"><span class="target-icon">◎</span><span>开始规划</span><b>↗</b></a>
-      <p class="landing-hint"><i></i>选择上方功能，或从一段旅程开始</p>
-      <div class="landing-bottom"><span>ROUTE · STATION · CITY</span><span>SCROLL TO DISCOVER</span><b>↓</b></div>
+    <section class="hero-wordmark-stage" aria-label="行西标志">
+      <div class="wordmark-cloud cloud-left"></div><div class="wordmark-cloud cloud-right"></div>
+      <div class="hero-wordmark"><span class="hero-xing">行</span><span class="hero-xi">西</span><i class="brush-sweep"></i></div>
+      <span class="wordmark-caption">XI'AN METRO · ROUTE GUIDE</span>
     </section>
-    <section class="landing-story"><p class="eyebrow">A CITY, ONE STOP AT A TIME</p><h2>从熟悉的一站，<em>走进长安。</em></h2><p>路线清楚一点，旅途从容一点。行西把线网、站序与多种出行方案收在一处，陪你慢慢认识这座城。</p><div class="story-orbit"><span>出发</span><i></i><b>长安</b><i></i><span>抵达</span></div><a class="text-link" href="/planner">去规划一段旅程 <span>→</span></a></section>
-    <section class="story-values"><div><span>01</span><b>路线有选择</b><p>少换乘、时间较快、距离较短，按自己的节奏决定。</p></div><div><span>02</span><b>站序看得懂</b><p>沿着车站顺序走，把每一程都展开在眼前。</p></div><div><span>03</span><b>一起变更好</b><p>把建议留在留言墙，让每次更新都有来处。</p></div></section>
-    <section class="home-ending"><p class="eyebrow">YOUR NEXT STOP</p><h2>下一站，等你来选。</h2><p>从起点开始，找到属于自己的长安路线。</p><a class="home-cta" href="/planner">探索路线 <span>↗</span></a></section>
+    <section class="home-hero">
+      <div class="home-copy"><p class="eyebrow">A LITTLE MORE THAN A ROUTE</p><p class="home-index">XI'AN · METRO GUIDE</p>
+        <h1>下一站，<br><em>是长安的日常。</em></h1><p class="home-lead">从一张线路图开始，让每一次穿行古城的路，都变得清楚、轻松，也更有温度。</p>
+        <a class="home-cta" href="/planner">开始规划旅程 <span>↗</span></a><p class="home-scroll"><i></i>向下滚动，认识西安地铁</p></div>
+      <div class="home-art" aria-label="西安地铁线路的装饰示意图"><div class="art-caption"><span>XI'AN METRO</span><span>TRAVEL, WITH EASE</span></div>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-station station-one">钟楼</div><div class="art-station station-two">小寨</div><div class="art-station station-three">西安北站</div><div class="art-station station-four">纺织城</div>
+        <div class="art-line art-line-a"></div><div class="art-line art-line-b"></div><div class="art-line art-line-c"></div><span class="art-number">长安<br><b>{len(LINES)}</b><small>LINES</small></span><span class="art-stamp">把方向交给行西<br>把风景留给自己</span></div>
+      <div class="home-metric"><span>{len(LINES)}</span><small>条线路 · 含西户线</small><i></i><span>{len(STATIONS)}</span><small>座车站</small></div>
+    </section>
+    <section class="story-intro"><p class="eyebrow">WHY 行西</p><h2>出发之前，<em>心里有数。</em></h2><p>不止告诉你从哪站到哪站。行西把线路、站序和行程方案清楚地放在一起，让陌生的城市交通也能一眼看懂。</p></section>
+    <section class="story-feature feature-route"><div class="feature-visual route-visual"><span class="visual-kicker">01 · PLAN</span><div class="visual-route"><span>出发</span><i></i><b>钟楼</b><i></i><b>小寨</b><i></i><span>抵达</span></div><div class="visual-choice"><b>少换乘</b><span>时间较快</span><span>距离较短</span></div><div class="visual-glow"></div></div><div class="feature-copy"><p class="eyebrow">FIND YOUR WAY</p><h2>每种偏好，<br><em>都有合适的路线。</em></h2><p>输入起点与终点，同时比较少换乘、时间较快、距离较短等方案。路线怎么选，由你决定。</p><a href="/planner" class="text-link">探索路线查询 <span>→</span></a></div></section>
+    <section class="story-feature feature-stations"><div class="feature-copy"><p class="eyebrow">ONE STOP AT A TIME</p><h2>把站序摊开，<br><em>旅程就有了方向。</em></h2><p>沿着线路逐站前行，换乘位置、起点终点都清晰呈现。像车厢里的导乘屏一样，一站一站陪你走。</p><a href="/station-guide" class="text-link">查看逐站导览 <span>→</span></a></div><div class="feature-visual station-visual"><div class="mini-screen"><header><b>站序导览</b><span>LINE 4</span></header><div class="mini-stops"><span>西安北站</span><i></i><span>行政中心</span><i></i><strong>钟楼</strong><i></i><span>大雁塔</span><i></i><span>航天新城</span></div><footer><span>本次行程</span><b>途经 · 大雁塔</b></footer></div><span class="station-sticker">每站都有<br>小小惊喜</span></div></section>
+    <section class="story-feature feature-network"><div class="feature-visual network-visual"><p>THE CITY, CONNECTED</p><div class="network-orb orb-a"></div><div class="network-orb orb-b"></div><div class="network-orb orb-c"></div><div class="network-web web-a"></div><div class="network-web web-b"></div><div class="network-web web-c"></div><span class="network-label">西安 · 地铁线网</span></div><div class="feature-copy"><p class="eyebrow">A CITY IN LAYERS</p><h2>一座城的脉络，<br><em>慢慢展开。</em></h2><p>浏览西安地铁线路与沿线车站，换乘关系清晰可见。出行信息不再藏在复杂的图里。</p><a href="/lines" class="text-link">浏览线路网络 <span>→</span></a></div></section>
+    <section class="story-values"><div><span>01</span><b>清晰易读</b><p>少一点拥挤，多一点明白。</p></div><div><span>02</span><b>选择自由</b><p>适合你的，才是好路线。</p></div><div><span>03</span><b>一起完善</b><p>每一条建议，都让网站更好。</p></div></section>
+    <section class="home-ending"><p class="eyebrow">YOUR NEXT STOP</p><h2>准备好出发了吗？</h2><p>从你熟悉的站点开始，认识一座更从容的西安。</p><a class="home-cta" href="/planner">开始规划旅程 <span>↗</span></a><a class="ending-note" href="/guestbook">也可以先来留言墙坐坐　↗</a></section>
     '''
 
 def render_planner(start, end, selected):
     return f'''<section class="tool-page page-planner"><div class="page-intro"><p class="eyebrow">PLAN A JOURNEY · 01</p><h1>规划一段<em>从容旅程。</em></h1><p>选择起点和终点，按你的偏好比较路线。</p></div><section class="search-card"><div class="section-heading"><div><span class="step-no">01</span><div><p class="eyebrow">YOUR JOURNEY</p><h2>从哪里出发？</h2></div></div><span class="badge">西安线网</span></div><form method="post" action="/planner"><div class="station-stack"><label class="station-field"><span class="field-dot start-dot"></span><span class="field-label">出发</span><input name="start" list="stationList" placeholder="输入出发车站" autocomplete="off" required value="{escape(start, quote=True)}"></label><div class="route-connector"><span></span></div><label class="station-field"><span class="field-dot end-dot"></span><span class="field-label">到达</span><input name="end" list="stationList" placeholder="输入到达车站" autocomplete="off" required value="{escape(end, quote=True)}"></label></div><datalist id="stationList">{''.join(f'<option value="{escape(s, quote=True)}"></option>' for s in STATIONS)}</datalist><fieldset class="preference"><legend>按你的偏好推荐</legend><label><input type="checkbox" name="preferences" value="fewest_transfers" {'checked' if not selected or 'fewest_transfers' in selected else ''}><span><b>⇄</b> 少换乘</span></label><label><input type="checkbox" name="preferences" value="fastest_time" {'checked' if not selected or 'fastest_time' in selected else ''}><span><b>◷</b> 时间较快</span></label><label><input type="checkbox" name="preferences" value="shortest_distance" {'checked' if not selected or 'shortest_distance' in selected else ''}><span><b>⌁</b> 距离较短</span></label></fieldset><button class="primary-button">搜索路线 <span>→</span></button></form><div class="search-foot"><span>{len(LINES)}条线路可查</span><span>含西户线</span><span>多方案比较</span></div></section>{render_results(start, end, selected)}</section>'''
 
 def render_network_page():
-    return f'''<section class="tool-page page-network"><div class="page-intro"><p class="eyebrow">XI'AN NETWORK · 02</p><h1>认识西安<em>地铁线网。</em></h1><p>打开任意线路，看看它经过哪些站点。</p></div><div class="line-signatures">{render_line_signatures()}</div><section class="network-card feature-panel"><div class="section-heading"><div><span class="step-no">02</span><div><p class="eyebrow">{len(LINES)} LINES · INCLUDING XI-HU</p><h2>线路网络</h2></div></div><span class="badge">{len(LINES)}条线路</span></div><p class="network-copy">换乘站会出现在多条线路中；线路和站点顺序仅作出行参考。</p><div class="line-grid">{render_lines()}</div></section></section>'''
+    return f'''<section class="tool-page page-network"><div class="page-intro"><p class="eyebrow">XI'AN NETWORK · 02</p><h1>认识西安<em>地铁线网。</em></h1><p>打开任意线路，看看它经过哪些站点。</p></div><section class="network-card feature-panel"><div class="section-heading"><div><span class="step-no">02</span><div><p class="eyebrow">{len(LINES)} LINES · INCLUDING XI-HU</p><h2>线路网络</h2></div></div><span class="badge">{len(LINES)}条线路</span></div><p class="network-copy">换乘站会出现在多条线路中；线路和站点顺序仅作出行参考。</p><div class="line-grid">{render_lines()}</div></section></section>'''
 
 def render_station_page():
     return f'''<section class="tool-page page-stations"><div class="page-intro"><p class="eyebrow">STATION BY STATION · 03</p><h1>每一站，<em>都看得清。</em></h1><p>像车厢导乘屏一样，沿着线路查看站序。</p></div><section class="station-guides-card feature-panel"><div class="section-heading"><div><span class="step-no">03</span><div><p class="eyebrow">STATION SEQUENCE</p><h2>逐站导览</h2></div></div><span class="badge">含换乘站提示</span></div><p class="network-copy">展开线路卡片，按顺序预览从首站到末站的每一站。</p><div class="guide-lines">{render_line_guides()}</div></section></section>'''
