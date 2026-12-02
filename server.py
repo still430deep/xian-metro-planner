@@ -138,15 +138,18 @@ def save_message(name, message):
                         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")})
         GUESTBOOK_PATH.write_text(json.dumps(rows[:100], ensure_ascii=False, indent=2), encoding="utf-8")
 
-def render_guestbook():
-    rows = load_messages()[:8]
+def render_guestbook(query=""):
+    rows = load_messages()
+    if query:
+        needle = query.casefold()
+        rows = [row for row in rows if needle in str(row.get("name", "")).casefold() or needle in str(row.get("message", "")).casefold()]
     if rows:
         cards = "".join(
-            f'<article class="message-card"><div class="message-meta"><b>{escape(str(row.get("name", "乘客")))}</b><time>{escape(str(row.get("created_at", "")))}</time></div><p>{escape(str(row.get("message", "")))}</p></article>'
-            for row in rows
+            f'<article class="message-card note-paper note-{("yellow", "pink", "blue", "green", "lilac")[i % 5]}"><span class="note-pin"></span><div class="message-meta"><b>{escape(str(row.get("name", "乘客")))}</b><time>{escape(str(row.get("created_at", "")))}</time></div><p>{escape(str(row.get("message", "")))}</p></article>'
+            for i, row in enumerate(rows)
         )
     else:
-        cards = '<div class="message-empty"><span>✳</span><p>留言板刚刚开放，欢迎留下第一条建议。</p></div>'
+        cards = '<div class="message-empty"><span>✳</span><p>暂时没有匹配的留言，来贴上第一张便签吧。</p></div>'
     return cards
 
 class Handler(SimpleHTTPRequestHandler):
@@ -154,7 +157,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/static/'):
             return super().do_GET()
-        self.page("", "", [])
+        query = parse_qs(urlsplit(self.path).query).get('q', [''])[0].strip()[:80]
+        self.page("", "", [], query=query)
     def do_POST(self):
         n = min(int(self.headers.get('Content-Length', '0')), 20000)
         form = parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'))
@@ -170,7 +174,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.page('', '', [], status)
             return
         self.page(form.get('start',[''])[0].strip(),form.get('end',[''])[0].strip(),form.get('preferences',[]))
-    def page(self,start,end,selected,status=''):
+    def page(self,start,end,selected,status='',query=''):
         html=(ROOT/'index.html').read_text(encoding='utf-8')
         html=html.replace('{{START}}',escape(start,quote=True)).replace('{{END}}',escape(end,quote=True))
         html=html.replace('{{STATIONS}}',''.join(f'<option value="{escape(s,quote=True)}"></option>' for s in STATIONS))
@@ -179,7 +183,8 @@ class Handler(SimpleHTTPRequestHandler):
         html=html.replace('{{CHECK_DISTANCE}}','checked' if not selected or 'shortest_distance' in selected else '')
         message_status = ('<p class="form-status success" role="status">感谢建议，留言已发布。</p>' if status == 'success' else '<p class="form-status error" role="status">请填写建议内容后再提交。</p>' if status == 'invalid' else '')
         html=html.replace('{{RESULTS}}',render_results(start,end,selected)).replace('{{LINES}}',render_lines())
-        html=html.replace('{{GUESTBOOK}}',render_guestbook()).replace('{{MESSAGE_STATUS}}',message_status)
+        html=html.replace('{{GUESTBOOK}}',render_guestbook(query)).replace('{{MESSAGE_STATUS}}',message_status)
+        html=html.replace('{{GUESTBOOK_QUERY}}',escape(query,quote=True)).replace('{{MESSAGE_COUNT}}',str(len(load_messages())))
         html=html.replace('{{LINE_GUIDES}}',render_line_guides())
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
     def log_message(self,format,*args): pass
@@ -188,3 +193,4 @@ if __name__=='__main__':
     port = int(os.environ.get('PORT', '8000'))
     print(f'Listening on port {port}', flush=True)
     ThreadingHTTPServer(('0.0.0.0',port),Handler).serve_forever()
+
