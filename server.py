@@ -5,10 +5,15 @@ from urllib.parse import parse_qs, urlsplit
 from html import escape
 from datetime import datetime
 from threading import Lock
-import json, heapq, os, zipfile
+import json, heapq, os, zipfile, base64, io
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data" / "network.json").read_text(encoding="utf-8"))
+STATION_LOGO_ARCHIVE = ROOT / "data" / "station-logos.zip.b64"
+if STATION_LOGO_ARCHIVE.is_file():
+    packed_icons = base64.b64decode(STATION_LOGO_ARCHIVE.read_bytes())
+    with zipfile.ZipFile(io.BytesIO(packed_icons)) as archive:
+        archive.extractall(ROOT / "static" / "station-logos")
 LINES = DATA["lines"]
 EDGES = []
 for line, info in LINES.items():
