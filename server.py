@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 from html import escape
 from datetime import datetime
 from threading import Lock
-import json, heapq, os
+import json, heapq, os, zipfile
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data" / "network.json").read_text(encoding="utf-8"))
@@ -73,17 +73,19 @@ def render_results(start,end,selected):
 
 LINE_COLORS = {"1号线":"#1873a8","2号线":"#d84a4e","3号线":"#c04488","4号线":"#139d8a","5号线":"#93ad29","6号线":"#665a98","7号线":"#dbb629","8号线":"#ddb31e","9号线":"#ee9825","10号线":"#188e59","14号线":"#05a4bf","15号线":"#ca678a","16号线":"#e47751","西户线":"#89507d"}
 
-def render_station_logo(line, index):
-    if line not in ("1号线", "2号线", "3号线", "4号线"):
+STATION_LOGO_INDEX = {}
+for _line in ("1号线", "2号线", "3号线", "4号线"):
+    _logo_order = list(LINES[_line]["stations"])
+    if _line == "3号线":
+        _logo_order.reverse()
+    STATION_LOGO_INDEX.update({(_line, name): i + 1 for i, name in enumerate(_logo_order)})
+
+def render_station_logo(line, station):
+    icon_index = STATION_LOGO_INDEX.get((line, station))
+    if icon_index is None:
         return ""
-    motifs = (
-        '<path d="M14 48h36M19 48V29l13-9 13 9v19M25 48V35h14v13M10 52h44"/><path d="M20 28h24M25 23l7-5 7 5"/>',
-        '<path d="M13 49h38M18 49V31h28v18M23 31v18m9-18v18m9-18v18M15 27h34l-4-5H19z"/>',
-        '<path d="M12 48h40M17 48V32l9-7 7 7v16M33 48V29l8-8 7 8v19M22 36h8m7-2h8"/><path d="M12 52h40"/>',
-        '<path d="M12 47c8-8 14 8 22 0s14 8 20 0M12 53c8-8 14 8 22 0s14 8 20 0"/><path d="M32 13v13m-6-7h12"/>'
-    )
-    motif = motifs[index % len(motifs)]
-    return f'<span class="station-logo-stamp" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="stamp-frame" d="M13 53V18q0-6 6-6h32v41H13z"/><g class="stamp-art">{motif}</g></svg></span>'
+    src = f"/static/station-logos/{line[0]}/{icon_index:02d}.png"
+    return f'<span class="station-logo-stamp" aria-hidden="true"><img src="{src}" alt=""></span>'
 
 def render_route_display(plan, full_line=False):
     stations, lines = plan["stations"], plan["lines"]
@@ -103,7 +105,7 @@ def render_route_display(plan, full_line=False):
             role, node_class = "途经", ""
         station_line = lines[min(index, len(lines)-1)] if lines else ""
         color = LINE_COLORS.get(station_line, "#a23d69")
-        logo = render_station_logo(station_line, index)
+        logo = render_station_logo(station_line, station)
         nodes.append(f'<li class="route-stop {node_class}{" has-station-logo" if logo else ""}" style="--stop-color:{color}"><span class="route-dot"></span>{logo}<b>{escape(station)}</b><small>{role}</small></li>')
     track = "".join(nodes)
     line_names = " · ".join(dict.fromkeys(lines))
