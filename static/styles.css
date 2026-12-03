@@ -274,3 +274,5 @@ footer{flex-wrap:wrap;row-gap:12px;padding-top:28px}.author-credit{width:100%;pa
 @media(max-width:620px){.brand-mark{width:40px;height:40px;border-radius:12px}.brand-copy b{font-size:13px}.brand-copy small{font-size:7px}}
 
 .station-logo-stamp img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
+
+.line-stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;padding:10px}.line-stop{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 5px;border:1px solid #e8eeeb;border-radius:12px;background:#fff;text-align:center}.line-stop .station-logo-stamp{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#f5f9fb}.line-stop .station-logo-stamp img{display:block;width:100%;height:100%;object-fit:contain}.line-stop small{font-size:10px;line-height:1.4;color:#456278;word-break:break-all}@media(max-width:520px){.line-stops{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;padding:8px}.line-stop{padding:7px 4px}.line-stop .station-logo-stamp{width:42px;height:42px}.line-stop small{font-size:9px}}
