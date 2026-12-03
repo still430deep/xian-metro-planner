@@ -262,14 +262,14 @@ footer{flex-wrap:wrap;row-gap:12px;padding-top:28px}.author-credit{width:100%;pa
 
 /* Original Xi'an city-gate emblem in an ancient jade-and-bronze palette. */
 .brand{gap:9px}
-.brand-mark{position:relative;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid #cdb979;border-radius:15px;background:linear-gradient(145deg,#285766 0%,#173c4b 58%,#102d3a 100%);box-shadow:0 8px 20px #17394730,inset 0 1px 0 #ffffff32;overflow:hidden}
+.brand-mark{position:relative;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid #d6b976;border-radius:15px;background:linear-gradient(145deg,#93483b 0%,#78392f 58%,#5c2b26 100%);box-shadow:0 8px 20px #572a2430,inset 0 1px 0 #ffffff32;overflow:hidden}
 .brand-mark:before{content:"";position:absolute;inset:3px;border:1px solid #d9c68a65;border-radius:11px;pointer-events:none}
 .brand-mark svg{position:relative;z-index:1;display:block;width:45px;height:45px;overflow:visible;filter:drop-shadow(0 1px 1px #071c2490)}
 .gate-roof,.gate-body,.gate-base{fill:#d2bd7d;stroke:#f0dfa8;stroke-width:1;stroke-linejoin:round}
 .gate-roof-line,.gate-ornament{fill:none;stroke:#f4e7bd;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.gate-door{fill:#8e5939;stroke:#f0d99f;stroke-width:1.2;stroke-linejoin:round}
+.gate-door{fill:#56312a;stroke:#f0d99f;stroke-width:1.2;stroke-linejoin:round}
 .gate-door-detail{fill:none;stroke:#e6c887;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
-.gate-knocker{fill:#f4dfa0;stroke:#81532f;stroke-width:.6}
+.gate-knocker{fill:#f4dfa0;stroke:#523027;stroke-width:.6}
 .brand-copy{display:grid;gap:4px}
 .brand-copy b{color:#714054;font-family:"Noto Serif SC","Microsoft YaHei",serif;font-size:15px;font-weight:800;letter-spacing:.16em}
 .brand-copy small{color:#9b7c89;font-size:8px;letter-spacing:.1em}
