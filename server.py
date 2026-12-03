@@ -125,7 +125,7 @@ def render_lines():
     out=[]
     for i,(line,info) in enumerate(LINES.items(),1):
         sym="户" if line=="西户线" else line.replace("号线","")
-        stops="".join(f'<span>{escape(s)}</span>' for s in info["stations"])
+        stops="".join(f'<span class="line-stop">{render_station_logo(line, s)}<small>{escape(s)}</small></span>' for s in info["stations"])
         out.append(f'<details class="line-item"><summary><span class="line-symbol line-{i}">{sym}</span><b>{line}</b><small>{len(info["stations"])} 站</small><i>＋</i></summary><div class="line-stops">{stops}</div></details>')
     return "".join(out)
 
