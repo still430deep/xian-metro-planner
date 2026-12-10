@@ -9,11 +9,15 @@ import json, heapq, os, zipfile, base64, io
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data" / "network.json").read_text(encoding="utf-8"))
-STATION_LOGO_ARCHIVE = ROOT / "data" / "station-logos.zip.b64"
-if STATION_LOGO_ARCHIVE.is_file():
-    packed_icons = base64.b64decode(STATION_LOGO_ARCHIVE.read_bytes())
-    with zipfile.ZipFile(io.BytesIO(packed_icons)) as archive:
-        archive.extractall(ROOT / "static" / "station-logos")
+STATION_LOGO_ARCHIVES = (
+    ROOT / "data" / "station-logos.zip.b64",
+    ROOT / "data" / "station-logos-extra.zip.b64",
+)
+for logo_archive_path in STATION_LOGO_ARCHIVES:
+    if logo_archive_path.is_file():
+        packed_icons = base64.b64decode(logo_archive_path.read_bytes())
+        with zipfile.ZipFile(io.BytesIO(packed_icons)) as archive:
+            archive.extractall(ROOT / "static" / "station-logos")
 LINES = DATA["lines"]
 EDGES = []
 for line, info in LINES.items():
@@ -80,7 +84,8 @@ def render_results(start,end,selected):
 LINE_COLORS = {"1号线":"#1873a8","2号线":"#d84a4e","3号线":"#c04488","4号线":"#139d8a","5号线":"#93ad29","6号线":"#665a98","7号线":"#dbb629","8号线":"#ddb31e","9号线":"#ee9825","10号线":"#188e59","14号线":"#05a4bf","15号线":"#ca678a","16号线":"#e47751","西户线":"#89507d"}
 
 STATION_LOGO_INDEX = {}
-for _line in ("1号线", "2号线", "3号线", "4号线"):
+for _line in ("1号线", "2号线", "3号线", "4号线", "5号线", "6号线", "8号线",
+              "9号线", "10号线", "14号线", "15号线", "16号线", "西户线"):
     _logo_order = list(LINES[_line]["stations"])
     if _line == "3号线":
         _logo_order.reverse()
@@ -90,7 +95,8 @@ def render_station_logo(line, station):
     icon_index = STATION_LOGO_INDEX.get((line, station))
     if icon_index is None:
         return ""
-    src = f"/static/station-logos/{line[0]}/{icon_index:02d}.png"
+    folder = line[:-2] if line.endswith("号线") else "xihu"
+    src = f"/static/station-logos/{folder}/{icon_index:02d}.png"
     return f'<span class="station-logo-stamp" aria-hidden="true"><img src="{src}" alt=""></span>'
 
 def render_route_display(plan, full_line=False):
