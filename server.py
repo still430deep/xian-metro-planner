@@ -25,6 +25,7 @@ for line, info in LINES.items():
         EDGES.append({"from": a, "to": b, "line": line, "distance_km": info["km"] / n,
                       "minutes": info["minutes"] / n, "estimated": True})
 STATIONS = sorted({s for x in LINES.values() for s in x["stations"]})
+TIMETABLES = json.loads((ROOT / "data" / "timetables.json").read_text(encoding="utf-8"))
 GUESTBOOK_PATH = Path(os.environ.get("GUESTBOOK_PATH", ROOT / "data" / "guestbook.json"))
 GUESTBOOK_LOCK = Lock()
 GRAPH = {}
@@ -211,6 +212,26 @@ def render_guestbook_page(query, status):
     feedback = ('<p class="form-status success visible-status" role="status">感谢建议，留言已发布。</p>' if status == 'success' else '<p class="form-status error visible-status" role="status">请填写建议内容后再提交。</p>' if status == 'invalid' else '')
     return f'''<section class="tool-page page-guestbook"><div class="page-intro"><p class="eyebrow">PASSENGER VOICES · 04</p><h1>把建议，<em>贴在这里。</em></h1><p>每一张便签，都是让这份出行指南继续变好的小小灵感。</p></div><section class="guestbook-card feature-panel"><div class="wall-header"><div class="section-heading"><div><span class="step-no">04</span><div><p class="eyebrow">A WALL OF IDEAS</p><h2>乘客留言墙</h2></div></div><span class="badge">{len(load_messages())} 张便签</span></div><p class="network-copy">留言会公开展示，请不要填写个人隐私。</p>{feedback}</div><div class="message-wall"><div class="wall-toolbar"><form class="wall-search" method="get" action="/guestbook"><span>⌕</span><input type="search" name="q" value="{escape(query, quote=True)}" placeholder="搜索留言…"><button type="submit">搜索</button></form><a class="wall-tool" href="#latest-note" aria-label="定位到最新留言">◎<small>最新</small></a><details class="compose-details" id="compose"><summary aria-label="添加便签">＋</summary><form class="guestbook-form" method="post" action="/message"><h3>贴一张新便签</h3><label>怎么称呼你<input name="name" maxlength="24" placeholder="昵称（选填）" autocomplete="nickname"></label><label>你的建议<textarea name="message" maxlength="500" rows="4" required placeholder="写下你想改进的地方…"></textarea></label><label class="guestbook-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="guestbook-actions"><span>最多500字 · 留言会公开显示，请勿填写隐私信息</span><button class="primary-button" type="submit">贴上留言 <span>→</span></button></div></form></details><span class="wall-count">{len(load_messages())}</span></div><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-75"><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-100" checked><input class="zoom-choice" type="radio" name="wall-zoom" id="zoom-125"><div class="wall-canvas"><div class="message-list" id="latest-note">{render_guestbook(query)}</div></div><div class="zoom-control" aria-label="便签墙缩放"><label for="zoom-75" title="缩小">−</label><label for="zoom-100" title="恢复默认大小">100%</label><label for="zoom-125" title="放大">＋</label></div><div class="wall-status"><span>留言都会公开显示</span><span>点按 ＋ 添加便签</span><span>共 {len(load_messages())} 条</span></div></div></section></section>'''
 
+
+def render_timetable_page(line_query='1', station_query=''):
+    selected = next((item for item in TIMETABLES if str(item['line']) == str(line_query)), TIMETABLES[0])
+    station_query = station_query.strip()[:40]
+    matching = [row for row in selected['stations'] if station_query.casefold() in row['station'].casefold()] if station_query else selected['stations']
+    line_choices = ''.join(f'<option value="{item["line"]}" {"selected" if item is selected else ""}>{item["line"]}号线{"（环线）" if item["line"] == 8 else ""}</option>' for item in TIMETABLES)
+    direction_a, direction_b = selected['directions']
+    headings = ['内环 · 首班', '内环 · 末班', '外环 · 首班', '外环 · 末班'] if selected['line'] == 8 else [f'首班 · 往{direction_a}', f'首班 · 往{direction_b}', f'末班 · 往{direction_a}', f'末班 · 往{direction_b}']
+    if selected['line'] == 5:
+        headings.append('末班 · 往阿房宫南')
+    if matching:
+        header_html = ''.join(f'<th scope="col">{escape(heading)}</th>' for heading in headings)
+        rows_html = ''.join('<tr><th scope="row">' + escape(row['station']) + '</th>' + ''.join(f'<td>{escape(value)}</td>' for value in row['times']) + ('<td class="time-empty">—</td>' if selected['line'] == 5 and len(row['times']) == 4 else '') + '</tr>' for row in matching)
+        result = f'<div class="timetable-table-wrap"><table class="timetable-table"><thead><tr><th scope="col">车站</th>{header_html}</tr></thead><tbody>{rows_html}</tbody></table></div>'
+    else:
+        result = '<div class="timetable-empty">没有找到这个站名，请检查输入或换个关键词再试。</div>'
+    count_label = f'找到 {len(matching)} 个站点' if station_query else f'全线 {len(matching)} 个站点'
+    chips = ''.join(f'<a class="{"selected" if item is selected else ""}" style="--line-accent:{item["color"]}" href="/timetable?line={item["line"]}">{item["line"]}</a>' for item in TIMETABLES)
+    return f'''<section class="tool-page page-timetable"><div class="page-intro"><p class="eyebrow">FIRST & LAST TRAIN · 时刻查询</p><h1>掌握首末班，<em>从容出发。</em></h1><p>按线路与站名查询各站首班车、末班车方向和时间。</p></div><section class="feature-panel timetable-panel"><div class="section-heading"><div><span class="step-no">05</span><div><p class="eyebrow">FIRST / LAST TRAIN</p><h2>首末班车查询</h2></div></div><span class="badge" style="--line-accent:{selected["color"]}">{selected["line"]}号线 · {len(selected["stations"])}站</span></div><form class="timetable-search" method="get" action="/timetable"><label><span>选择线路</span><select name="line">{line_choices}</select></label><label class="timetable-station-search"><span>搜索站名</span><input name="q" value="{escape(station_query, quote=True)}" placeholder="输入车站名称，例如：钟楼" autocomplete="off"></label><button class="primary-button" type="submit">查询时间 <span>→</span></button></form><div class="timetable-line-chips" aria-label="线路快捷选择">{chips}</div><div class="timetable-result-heading"><div><p class="eyebrow">STATION DEPARTURES</p><h3>{escape(count_label)}</h3></div><span>时刻表生效日期：{escape(selected["date"])}</span></div>{result}<p class="timetable-note">时刻依据你提供的首末班车时刻表整理，生效日期以表内标注为准；运营如有调整，请以车站现场公告为准。</p></section></section>'''
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
     def do_GET(self):
@@ -218,9 +239,10 @@ class Handler(SimpleHTTPRequestHandler):
             return super().do_GET()
         path = urlsplit(self.path).path.rstrip('/') or '/'
         query = parse_qs(urlsplit(self.path).query).get('q', [''])[0].strip()[:80]
+        line_query = parse_qs(urlsplit(self.path).query).get('line', ['1'])[0].strip()[:8]
         views = {'/': 'home', '/planner': 'planner', '/route': 'planner',
-                 '/lines': 'lines', '/station-guide': 'stations', '/guestbook': 'guestbook'}
-        self.page(view=views.get(path, 'home'), query=query)
+                 '/lines': 'lines', '/station-guide': 'stations', '/guestbook': 'guestbook', '/timetable': 'timetable'}
+        self.page(view=views.get(path, 'home'), query=query, line_query=line_query)
     def do_POST(self):
         n = min(int(self.headers.get('Content-Length', '0')), 20000)
         form = parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'))
@@ -237,23 +259,24 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.page(view='planner', start=form.get('start',[''])[0].strip(),
                   end=form.get('end',[''])[0].strip(), selected=form.get('preferences',[]))
-    def page(self, view='home', start='', end='', selected=None, status='', query=''):
+    def page(self, view='home', start='', end='', selected=None, status='', query='', line_query='1'):
         html=(ROOT/'index.html').read_text(encoding='utf-8')
         selected = selected or []
         content = {'home': lambda: render_home(),
                    'planner': lambda: render_planner(start, end, selected),
                    'lines': lambda: render_network_page(),
                    'stations': lambda: render_station_page(),
-                   'guestbook': lambda: render_guestbook_page(query, status)}.get(view, lambda: render_home())()
+                   'guestbook': lambda: render_guestbook_page(query, status),
+                   'timetable': lambda: render_timetable_page(line_query, query)}.get(view, lambda: render_home())()
         nav = [('/', '首页', 'home'), ('/planner', '路线查询', 'planner'),
                ('/lines', '线路网络', 'lines'), ('/station-guide', '逐站导览', 'stations'),
-               ('/guestbook', '留言墙', 'guestbook')]
+               ('/guestbook', '留言墙', 'guestbook'), ('/timetable', '首末班车', 'timetable')]
         nav_html = ''.join(
             f'<a class="{("active" if key == view else "")}" href="{href}"{(" aria-current=page" if key == view else "")}>{label}</a>'
             for href, label, key in nav
         )
         titles = {'home': "行西 · 西安地铁出行指南", 'planner': "路线查询 · 行西",
-                  'lines': "线路网络 · 行西", 'stations': "逐站导览 · 行西", 'guestbook': "留言墙 · 行西"}
+                  'lines': "线路网络 · 行西", 'stations': "逐站导览 · 行西", 'guestbook': "留言墙 · 行西", 'timetable': "首末班车查询 · 行西"}
         html=html.replace('{{TITLE}}', titles.get(view, titles['home']))
         html=html.replace('{{NAV_ITEMS}}', nav_html).replace('{{PAGE_CONTENT}}', content)
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
