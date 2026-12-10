@@ -306,3 +306,54 @@ footer{flex-wrap:wrap;row-gap:12px;padding-top:28px}.author-credit{width:100%;pa
 .timetable-empty{padding:36px 20px;border:1px dashed #e7d8df;border-radius:15px;color:#8b7780;text-align:center;background:#fff9fb}
 .timetable-note{margin:12px 2px 0;color:#92868d;font-size:9px;line-height:1.7}
 @media(max-width:700px){.timetable-panel{padding:19px 14px;border-radius:19px}.timetable-search{grid-template-columns:1fr 1fr;gap:9px;padding:12px}.timetable-search .timetable-station-search{grid-column:1/-1;grid-row:1}.timetable-search .primary-button{grid-column:1/-1;width:100%}.timetable-result-heading{align-items:start;flex-direction:column;gap:5px;margin-top:17px}.timetable-result-heading h3{font-size:15px}.timetable-table{min-width:650px;font-size:10px}.timetable-table th,.timetable-table td{padding:10px 9px}.timetable-table-wrap{border-radius:13px}}
+
+
+/* 首末班车页视觉修订：同步行西功能卡片，避免导航遮住查询内容 */
+body:has(.page-timetable) .topbar{position:relative;top:auto;z-index:2;margin-top:12px;background:#fffcf6ed;border-color:#ffffffd9}
+.page-timetable{max-width:1100px;padding-top:58px}
+.page-timetable .page-intro{position:relative;margin:0 0 26px;padding:18px 22px 20px 26px;border-left:3px solid #ae6177;border-radius:0 18px 18px 0;background:linear-gradient(100deg,#fffaf6d9,#fffaf600)}
+.page-timetable .page-intro h1{font-size:clamp(36px,5vw,56px)}
+.page-timetable .page-intro>p:last-child{max-width:620px}
+.timetable-panel{position:relative;padding:clamp(18px,3vw,30px);border-color:#fff;background:linear-gradient(145deg,#fffdf9ed,#faf4f0dc);box-shadow:0 22px 58px #49382613}
+.timetable-panel:before{content:"";position:absolute;inset:0 22px auto;height:2px;border-radius:2px;background:linear-gradient(90deg,#a55470,#d4b17a 56%,transparent)}
+.timetable-panel .section-heading{align-items:center;padding:2px 2px 17px;border-bottom:1px solid #e9dfd7}
+.timetable-panel .section-heading h2{color:#3c3431}
+.timetable-panel .section-heading .step-no{background:#f3e7ea;color:#99516d}
+.timetable-search{grid-template-columns:minmax(180px,.75fr) minmax(250px,1.5fr) auto;gap:13px;margin:20px 0 15px;padding:18px;border:1px solid #ebe1da;border-radius:18px;background:#fffdfac9;box-shadow:0 8px 24px #55403108}
+.timetable-search label{gap:8px;color:#796e68;font-size:11px}
+.timetable-search select,.timetable-search input{min-height:48px;padding:0 14px;border:1px solid #e7ddd7;border-radius:13px;background:#fff;color:#443a37;font-family:inherit;font-size:13px}
+.timetable-search select:focus,.timetable-search input:focus{border-color:#aa6178;box-shadow:0 0 0 4px #aa61781a}
+.timetable-search .primary-button{min-height:48px;padding:0 22px;border-radius:13px}
+.timetable-line-chips{gap:8px;padding:4px 1px 10px}
+.timetable-line-chips a{flex-basis:38px;height:36px;border-radius:12px;font-size:11px}
+.timetable-result-heading{align-items:center;margin:17px 0 11px;padding:14px 16px;border:1px solid #eee3da;border-radius:15px;background:#f8f2ecb8}
+.timetable-result-heading .eyebrow{color:#9d7180}
+.timetable-result-heading h3{font-size:18px}
+.timetable-result-heading>span{padding:7px 10px;border-radius:999px;background:#fff;color:#786c65}
+.timetable-table-wrap{border-color:#e9dfd7;border-radius:16px;box-shadow:0 8px 24px #49382608}
+.timetable-table{min-width:760px;font-size:12px}
+.timetable-table th,.timetable-table td{padding:12px 14px;border-bottom-color:#eee7e1}
+.timetable-table thead th{z-index:2;background:#f1e8df;color:#705546;font-size:11px}
+.timetable-table thead th:first-child{left:0;z-index:4}
+.timetable-table tbody th{position:sticky;left:0;z-index:1;min-width:118px;background:#fffdfa;color:#473c37}
+.timetable-table tbody td{background:#fff}
+.timetable-table tbody tr:nth-child(even) td{background:#fcfaf7}
+.timetable-table tbody tr:hover th,.timetable-table tbody tr:hover td{background:#f8eef0}
+.timetable-note{margin:15px 3px 0;padding:12px 14px;border-radius:12px;background:#f7f0e9;color:#766b64;font-size:10px}
+@media(max-width:700px){
+ body:has(.page-timetable) .topbar{width:100%;margin-top:7px}
+ .page-timetable{padding:30px 12px 34px}
+ .page-timetable .page-intro{margin-bottom:18px;padding:14px 14px 15px 17px}
+ .page-timetable .page-intro h1{font-size:clamp(31px,9vw,42px)}
+ .timetable-panel{padding:19px 13px}
+ .timetable-panel .section-heading{margin-bottom:13px}
+ .timetable-search{grid-template-columns:1fr;gap:10px;padding:12px}
+ .timetable-search .timetable-station-search{grid-column:auto;grid-row:auto}
+ .timetable-search .primary-button{grid-column:auto;width:100%}
+ .timetable-search select,.timetable-search input{min-height:46px}
+ .timetable-result-heading{align-items:flex-start;gap:9px;padding:12px;flex-direction:column}
+ .timetable-result-heading>span{font-size:9px}
+ .timetable-table{min-width:720px}
+ .timetable-table th,.timetable-table td{padding:11px 10px}
+ .timetable-table tbody th{min-width:105px}
+}
