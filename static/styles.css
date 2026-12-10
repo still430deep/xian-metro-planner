@@ -278,3 +278,31 @@ footer{flex-wrap:wrap;row-gap:12px;padding-top:28px}.author-credit{width:100%;pa
 .station-logo-stamp img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
 
 .line-stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;padding:10px}.line-stop{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 5px;border:1px solid #e8eeeb;border-radius:12px;background:#fff;text-align:center}.line-stop .station-logo-stamp{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#f5f9fb}.line-stop .station-logo-stamp img{display:block;width:100%;height:100%;object-fit:contain}.line-stop small{font-size:10px;line-height:1.4;color:#456278;word-break:break-all}@media(max-width:520px){.line-stops{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;padding:8px}.line-stop{padding:7px 4px}.line-stop .station-logo-stamp{width:42px;height:42px}.line-stop small{font-size:9px}}
+/* 首末班车查询：与行西半透明卡片和古风线色相协调 */
+.timetable-panel{margin-top:0;padding:27px;border:1px solid #ffffffcf;border-radius:24px;background:#ffffffb0;backdrop-filter:blur(22px) saturate(1.15);box-shadow:0 20px 60px #68465310}
+.timetable-search{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(220px,1.5fr) auto;align-items:end;gap:12px;margin:18px 0 15px;padding:16px;border:1px solid #f0e5e9;border-radius:18px;background:#fff9fbad}
+.timetable-search label{display:grid;gap:7px;color:#80747a;font-size:10px;font-weight:650}
+.timetable-search select,.timetable-search input{width:100%;min-height:43px;padding:0 13px;border:1px solid #e9dfe3;border-radius:12px;outline:0;background:#fff;color:#40353b;font:12px inherit}
+.timetable-search select:focus,.timetable-search input:focus{border-color:#b47a4c;box-shadow:0 0 0 4px #b47a4c1a}
+.timetable-search .primary-button{min-height:43px;white-space:nowrap}
+.timetable-line-chips{display:flex;gap:7px;overflow-x:auto;padding:1px 0 8px;scrollbar-width:thin}
+.timetable-line-chips a{display:grid;place-items:center;flex:0 0 33px;height:33px;border:1px solid #e8e0e3;border-radius:11px;background:#ffffffbd;color:#65565d;font-size:10px;font-weight:700;text-decoration:none;transition:all .18s}
+.timetable-line-chips a:hover,.timetable-line-chips a.selected{border-color:var(--line-accent);background:var(--line-accent);color:#fff;box-shadow:0 5px 12px #0002}
+.timetable-panel .section-heading .badge{border-color:color-mix(in srgb,var(--line-accent),white 65%);background:color-mix(in srgb,var(--line-accent),white 91%);color:color-mix(in srgb,var(--line-accent),#493841 30%)}
+.timetable-result-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:23px 0 10px;padding:0 2px}
+.timetable-result-heading .eyebrow{margin:0 0 4px;color:#9a7963;font-size:8px;letter-spacing:.15em}
+.timetable-result-heading h3{margin:0;color:#463840;font-family:"Noto Serif SC","Songti SC",serif;font-size:17px}
+.timetable-result-heading>span{color:#93878d;font-size:10px}
+.timetable-table-wrap{overflow:auto;border:1px solid #eee4e8;border-radius:16px;background:#fff;scrollbar-width:thin}
+.timetable-table{width:100%;border-collapse:separate;border-spacing:0;min-width:720px;font-size:11px}
+.timetable-table th,.timetable-table td{padding:11px 12px;border-bottom:1px solid #f0e9ec;text-align:center;white-space:nowrap}
+.timetable-table thead th{position:sticky;top:0;background:#f3eee8;color:#765a43;font-size:10px;font-weight:700}
+.timetable-table thead th:first-child{text-align:left}
+.timetable-table tbody th{color:#463840;text-align:left;font-weight:650;background:#fff}
+.timetable-table tbody td{color:#365b54;font-variant-numeric:tabular-nums;font-weight:650}
+.timetable-table tbody tr:last-child>*{border-bottom:0}
+.timetable-table tbody tr:hover>*{background:#fbf7f1}
+.timetable-table .time-empty{color:#b6aaaf;font-weight:400}
+.timetable-empty{padding:36px 20px;border:1px dashed #e7d8df;border-radius:15px;color:#8b7780;text-align:center;background:#fff9fb}
+.timetable-note{margin:12px 2px 0;color:#92868d;font-size:9px;line-height:1.7}
+@media(max-width:700px){.timetable-panel{padding:19px 14px;border-radius:19px}.timetable-search{grid-template-columns:1fr 1fr;gap:9px;padding:12px}.timetable-search .timetable-station-search{grid-column:1/-1;grid-row:1}.timetable-search .primary-button{grid-column:1/-1;width:100%}.timetable-result-heading{align-items:start;flex-direction:column;gap:5px;margin-top:17px}.timetable-result-heading h3{font-size:15px}.timetable-table{min-width:650px;font-size:10px}.timetable-table th,.timetable-table td{padding:10px 9px}.timetable-table-wrap{border-radius:13px}}
