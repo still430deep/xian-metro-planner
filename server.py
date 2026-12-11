@@ -238,6 +238,76 @@ def render_timetable_page(line_query='1', station_query=''):
     chips = ''.join(f'<a class="{"selected" if item is selected else ""}" style="--line-accent:{item["color"]}" href="/timetable?line={item["line"]}">{item["line"]}</a>' for item in TIMETABLES)
     return f'''<section class="tool-page page-timetable"><div class="page-intro"><p class="eyebrow">首末班车 · 出行时刻</p><h1>掌握首末班，<em>从容出发。</em></h1><p>按线路与站名查询各站首班车、末班车方向和时间。</p></div><section class="feature-panel timetable-panel"><div class="section-heading"><div><span class="step-no">05</span><div><p class="eyebrow">时刻查询</p><h2>首末班车查询</h2></div></div><span class="badge" style="--line-accent:{selected["color"]}">{selected["line"]}号线 · {len(selected["stations"])}站</span></div><form class="timetable-search" method="get" action="/timetable"><label><span>选择线路</span><select name="line">{line_choices}</select></label><label class="timetable-station-search"><span>搜索站名</span><input name="q" value="{escape(station_query, quote=True)}" placeholder="输入车站名称，例如：钟楼" autocomplete="off"></label><button class="primary-button" type="submit">查询时间 <span>→</span></button></form><div class="timetable-line-chips" aria-label="线路快捷选择">{chips}</div><div class="timetable-result-heading"><div><p class="eyebrow">各站发车时刻</p><h3>{escape(count_label)}</h3></div><span>时刻表生效日期：{escape(selected["date"])}</span></div>{result}<p class="timetable-note">时刻依据你提供的首末班车时刻表整理，生效日期以表内标注为准；运营如有调整，请以车站现场公告为准。</p></section></section>'''
 
+
+
+CULTURE_CHAPTERS = [
+    {
+        "id": "city",
+        "index": "01",
+        "name": "城垣听风",
+        "tag": "城门 · 城市肌理",
+        "title": "长安有门，故事就有了入口。",
+        "stations": ["永宁门", "含光门", "安定门", "钟楼"],
+        "origin": "城门曾定义长安的边界，也为来往的人留下方向。城墙不是城市的句号，而是把旧城与新生活轻轻缝在一起的线。",
+        "translation": "把城门看作一枚可步行阅读的标点：从永宁门的开合，到钟楼周围街巷的汇聚，站名和站徽成为地上古城的微缩索引。",
+        "today": "选一站，从地铁口走回城墙边。留意城门朝向、街巷走向与人流的变化，让一次换乘成为一次重新认识西安的散步。"
+    },
+    {
+        "id": "silk",
+        "index": "02",
+        "name": "丝路回声",
+        "tag": "丝路 · 开放长安",
+        "title": "古道不在远方，它藏在相遇里。",
+        "stations": ["大雁塔", "大唐不夜城", "青龙寺", "小寨"],
+        "origin": "长安曾是多种语言、器物与信仰交汇的城市。丝路留下的，不只是一条路，更是一种愿意接纳远方的城市气质。",
+        "translation": "以站点为新的驿站，把塔影、寺院、街区和现代商圈串成一段当代行旅。站徽中的建筑、飞鸟与水纹，像一张被折叠进日常的城市地图。",
+        "today": "从大雁塔一带出发，慢慢走向街区与绿地。用“遇见了什么”代替“打卡了几处”，体会古都开放、交融、不断生长的另一面。"
+    },
+    {
+        "id": "ritual",
+        "index": "03",
+        "name": "礼乐入站",
+        "tag": "衣冠 · 非遗 · 声音",
+        "title": "古意不必隔着展柜，也可以与日常并肩。",
+        "stations": ["钟楼", "青龙寺", "大唐芙蓉园", "电视塔"],
+        "origin": "礼乐、衣冠、器乐与手工技艺，曾共同构成长安的生活美学。它们不是遥远的背景，而是城市记忆中仍能被听见、看见、触摸的部分。",
+        "translation": "让一次乘车拥有展演般的节奏：站点做舞台，通勤做行进路线，服饰纹样、民乐声线与非遗手作成为读懂传统的新入口。",
+        "today": "抵达目的地后，试着留意空间里的纹样、色彩与声音。若遇到车站主题活动，按现场公告参与；活动日期与展陈以运营方发布为准。"
+    },
+    {
+        "id": "relic",
+        "index": "04",
+        "name": "器物有声",
+        "tag": "博物馆 · 文物新叙事",
+        "title": "一件器物，能把千年缩短到一站。",
+        "stations": ["钟楼", "大唐不夜城", "寒窑", "东仪路", "行政中心"],
+        "origin": "从青铜、陶瓷到唐三彩，器物记录着工艺、审美与生活。博物馆保存它们，城市则让这些故事继续流动。",
+        "translation": "把展柜的观看方式带进地铁：不只看文物本身，也读它所在的站点、它映照的城市，以及它与今天生活发生的连接。",
+        "today": "把这组站点当成文化线索而非固定展览线路。部分站点曾举办主题展陈，具体开放情况请以西安地铁及合作博物馆最新公告为准。"
+    }
+]
+
+def render_culture_page(chapter_id='city'):
+    chapters = CULTURE_CHAPTERS
+    selected = next((item for item in chapters if item['id'] == chapter_id), chapters[0])
+    cards = ''.join(
+        f'<a class="culture-chapter-card{" is-selected" if item is selected else ""}" href="/culture?chapter={item["id"]}" aria-current="{"page" if item is selected else "false"}"><span class="culture-card-index">{item["index"]}</span><span class="culture-card-tag">{item["tag"]}</span><strong>{item["name"]}</strong><span class="culture-card-stations">{" · ".join(item["stations"][:3])}</span><span class="culture-card-arrow">↗</span></a>'
+        for item in chapters
+    )
+    stops = ''.join(f'<span class="culture-stop"><i></i>{escape(station)}</span>' for station in selected['stations'])
+    return f"""<section class="culture-page">
+      <section class="culture-hero">
+        <div class="culture-hero-copy"><p class="eyebrow">行西 · 城市文化漫游</p><p class="culture-overline">地上长安 / 地下长安</p><h1>把一座城，<br><em>坐成一段故事。</em></h1><p class="culture-lead">从站名、站徽与街巷出发，沿着地铁重新读一遍西安。每一站都是入口，每一次抵达都能把古今接在一起。</p><a class="culture-primary-link" href="#culture-journeys">开启一段漫游 <span>↓</span></a><div class="culture-hero-meta"><span>原创文化路线</span><span>·</span><span>一站一景一故事</span></div></div>
+        <div class="culture-gate-art" aria-label="以西安城门和地铁线路为灵感的插画" role="img"><div class="culture-art-sky"><span>长安</span><b>文化漫游</b></div><svg viewBox="0 0 480 450" role="presentation" aria-hidden="true"><defs><linearGradient id="gateGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c89b57"/><stop offset="1" stop-color="#8f5f35"/></linearGradient></defs><path d="M35 359h410M59 359V220l32-26h298l32 26v139M91 194v-34h298v34M112 160V98h256v62M139 98V72h202v26" fill="#263c38" stroke="#ddc18b" stroke-width="5"/><path d="M178 359v-90a62 62 0 0 1 124 0v90" fill="#1b2e2c" stroke="url(#gateGlow)" stroke-width="9"/><path d="M196 359v-89a44 44 0 0 1 88 0v89" fill="none" stroke="#e8cf9c" stroke-width="3"/><path d="M208 286h64M208 306h64M208 326h64M208 346h64" stroke="#b88d52" stroke-width="3"/><path d="M62 220h356M92 194h296M112 160h256" stroke="#f0d7a3" stroke-width="4"/><path d="M240 9v54c0 34-28 38-28 66 0 34 28 41 28 74v17c0 23 20 32 49 32h117" fill="none" stroke="#d5ac6c" stroke-width="4" stroke-dasharray="5 8"/><circle cx="434" cy="252" r="9" fill="#f1d598"/><path d="M73 382h334" stroke="#d6b270" stroke-width="2"/><text x="240" y="421" text-anchor="middle" fill="#f2dfbc" font-size="15" letter-spacing="5">城门深处 · 长安未央</text></svg><div class="culture-art-caption"><span>城门是入口</span><span>线路也是时间线</span></div></div>
+        <div class="culture-seal">長<br>安</div>
+      </section>
+      <section class="culture-principle"><div><span class="culture-principle-mark">「</span><p>不是把历史贴在地铁上，<br><strong>而是让今天的行程，重新长出文化的回声。</strong></p></div><span class="culture-principle-side">AN ORIGINAL CITY WALK<br>BY XINGXI · 西安</span></section>
+      <section class="culture-journeys" id="culture-journeys"><div class="culture-section-head"><div><p class="eyebrow">挑一条文化线索</p><h2>今天，想从哪一扇门进长安？</h2><p>选择主题，展开一段由站点与故事织成的漫游。</p></div><span class="culture-section-count">四种读城方式 <b>01 — 04</b></span></div><div class="culture-chapter-grid">{cards}</div>
+      <article class="culture-story"><header class="culture-story-header"><div><span class="culture-story-number">{selected["index"]} / 04</span><p class="eyebrow">{selected["tag"]}</p><h3>{selected["name"]}</h3></div><span class="culture-story-stamp">行西<br>藏章</span></header><p class="culture-story-title">{selected["title"]}</p><div class="culture-story-route"><span class="culture-route-label">沿线拾遗 · 文化串联建议</span><div>{stops}</div></div><div class="culture-three-acts"><section><span>第一幕 · 城市原型</span><h4>从哪里来</h4><p>{selected["origin"]}</p></section><section><span>第二幕 · 地铁转译</span><h4>怎样被看见</h4><p>{selected["translation"]}</p></section><section><span>第三幕 · 今日行走</span><h4>如何继续发生</h4><p>{selected["today"]}</p></section></div><footer class="culture-story-footer"><span>一座城，读不完；下一站，接着看。</span><div><a href="/station-guide">去逐站导览 <b>↗</b></a><a href="/planner">规划我的路线 <b>↗</b></a></div></footer></article></section>
+      <section class="culture-source-note"><div class="culture-source-icon">文</div><div><p class="eyebrow">灵感来源 · 创作说明</p><h2>取材于西安地铁文化，重述为行西的漫游体验。</h2><p>本页以西安地铁“西安地铁 + 西安故事”有声故事库的「一站一标一景一故事」理念为框架，并参考“地铁遇见博物馆”“地铁遇见国风”等官方文化报道；路线文字为行西原创转译，站点组合是文化漫游建议，不代表当前展览或活动安排。</p><div class="culture-source-links"><a href="https://shxgdjt.com/news/info/260" target="_blank" rel="noopener noreferrer">西安地铁：有声故事库与三段式故事 <span>↗</span></a><a href="https://shxgdjt.com/news/info/234" target="_blank" rel="noopener noreferrer">西安地铁：地铁遇见博物馆 <span>↗</span></a><a href="https://shxgdjt.com/news/info/261" target="_blank" rel="noopener noreferrer">西安地铁：霓裳千年·地铁遇见国风 <span>↗</span></a></div></div></section>
+    </section>"""
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
     def do_GET(self):
@@ -246,9 +316,10 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path.rstrip('/') or '/'
         query = parse_qs(urlsplit(self.path).query).get('q', [''])[0].strip()[:80]
         line_query = parse_qs(urlsplit(self.path).query).get('line', ['1'])[0].strip()[:8]
+        culture_chapter = parse_qs(urlsplit(self.path).query).get('chapter', ['city'])[0].strip()[:16]
         views = {'/': 'home', '/planner': 'planner', '/route': 'planner',
-                 '/lines': 'lines', '/station-guide': 'stations', '/guestbook': 'guestbook', '/timetable': 'timetable'}
-        self.page(view=views.get(path, 'home'), query=query, line_query=line_query)
+                 '/lines': 'lines', '/station-guide': 'stations', '/guestbook': 'guestbook', '/timetable': 'timetable', '/culture': 'culture'}
+        self.page(view=views.get(path, 'home'), query=query, line_query=line_query, culture_chapter=culture_chapter)
     def do_POST(self):
         n = min(int(self.headers.get('Content-Length', '0')), 20000)
         form = parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'))
@@ -265,7 +336,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.page(view='planner', start=form.get('start',[''])[0].strip(),
                   end=form.get('end',[''])[0].strip(), selected=form.get('preferences',[]))
-    def page(self, view='home', start='', end='', selected=None, status='', query='', line_query='1'):
+    def page(self, view='home', start='', end='', selected=None, status='', query='', line_query='1', culture_chapter='city'):
         html=(ROOT/'index.html').read_text(encoding='utf-8')
         selected = selected or []
         content = {'home': lambda: render_home(),
@@ -273,16 +344,17 @@ class Handler(SimpleHTTPRequestHandler):
                    'lines': lambda: render_network_page(),
                    'stations': lambda: render_station_page(),
                    'guestbook': lambda: render_guestbook_page(query, status),
-                   'timetable': lambda: render_timetable_page(line_query, query)}.get(view, lambda: render_home())()
+                   'timetable': lambda: render_timetable_page(line_query, query),
+                   'culture': lambda: render_culture_page(culture_chapter)}.get(view, lambda: render_home())()
         nav = [('/', '首页', 'home'), ('/planner', '路线查询', 'planner'),
                ('/lines', '线路网络', 'lines'), ('/station-guide', '逐站导览', 'stations'),
-               ('/guestbook', '留言墙', 'guestbook'), ('/timetable', '首末班车', 'timetable')]
+               ('/guestbook', '留言墙', 'guestbook'), ('/timetable', '首末班车', 'timetable'), ('/culture', '文化漫游', 'culture')]
         nav_html = ''.join(
             f'<a class="{("active" if key == view else "")}" href="{href}"{(" aria-current=page" if key == view else "")}>{label}</a>'
             for href, label, key in nav
         )
         titles = {'home': "行西 · 西安地铁出行指南", 'planner': "路线查询 · 行西",
-                  'lines': "线路网络 · 行西", 'stations': "逐站导览 · 行西", 'guestbook': "留言墙 · 行西", 'timetable': "首末班车查询 · 行西"}
+                  'lines': "线路网络 · 行西", 'stations': "逐站导览 · 行西", 'guestbook': "留言墙 · 行西", 'timetable': "首末班车查询 · 行西", 'culture': "地下长安 · 文化漫游 · 行西"}
         html=html.replace('{{TITLE}}', titles.get(view, titles['home']))
         html=html.replace('{{NAV_ITEMS}}', nav_html).replace('{{PAGE_CONTENT}}', content)
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
