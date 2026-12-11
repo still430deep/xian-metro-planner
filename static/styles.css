@@ -357,3 +357,127 @@ body:has(.page-timetable) .topbar{position:relative;top:auto;z-index:2;margin-to
  .timetable-table th,.timetable-table td{padding:11px 10px}
  .timetable-table tbody th{min-width:105px}
 }
+
+
+
+/* 地下长安：独立文化漫游页 */
+body:has(.culture-page) .topbar{position:relative;top:auto;z-index:2;margin-top:12px;background:#fffcf6ed;border-color:#ffffffd9}
+.culture-page{max-width:1200px;padding:34px 24px 76px;margin:0 auto;color:#203633}
+.culture-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.88fr);align-items:center;gap:38px;min-height:520px;padding:50px clamp(26px,5vw,68px);overflow:hidden;border-radius:30px;background:radial-gradient(ellipse at 83% 14%,#47665b 0,#263f39 44%,#192e2b 100%);color:#fffaf0;box-shadow:0 25px 70px #293a3221}
+.culture-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#14252200 30%,#d2ad6930 100%);pointer-events:none}
+.culture-hero-copy,.culture-gate-art{position:relative;z-index:1}
+.culture-hero .eyebrow{color:#d7b677}
+.culture-overline{margin:23px 0 12px;color:#dfc38c;font-size:12px;letter-spacing:.22em}
+.culture-hero h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong",serif;font-size:clamp(40px,6vw,72px);line-height:1.22;letter-spacing:.04em;font-weight:800}
+.culture-hero h1 em{color:#e7c887;font-style:normal}
+.culture-lead{max-width:510px;margin:21px 0 26px;color:#e3e7dc;line-height:1.95;font-size:14px}
+.culture-primary-link{display:inline-flex;align-items:center;gap:30px;padding:12px 17px;border:1px solid #dbc38e;border-radius:999px;color:#f4dfb6;text-decoration:none;font-size:12px;letter-spacing:.08em;transition:.2s}
+.culture-primary-link:hover{background:#e3c78f;color:#273b35;transform:translateY(-2px)}
+.culture-hero-meta{display:flex;gap:10px;margin-top:22px;color:#aebcb4;font-size:10px;letter-spacing:.1em}
+.culture-gate-art{min-height:400px;display:flex;align-items:center;justify-content:center;border:1px solid #e5c88835;border-radius:190px 190px 22px 22px;background:linear-gradient(180deg,#e7c98d14,#101e1b55);box-shadow:inset 0 0 50px #e5c88810}
+.culture-gate-art:before,.culture-gate-art:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:#e5c88828}
+.culture-gate-art:before{left:18px}.culture-gate-art:after{right:18px}
+.culture-gate-art svg{width:min(100%,430px);height:auto;filter:drop-shadow(0 18px 20px #101b1880)}
+.culture-art-sky{position:absolute;z-index:2;top:25px;left:32px;display:flex;flex-direction:column;color:#e8d4ad}
+.culture-art-sky span{font-family:"Noto Serif SC","Songti SC",serif;font-weight:800;font-size:22px;letter-spacing:.24em}
+.culture-art-sky b{margin-top:7px;font-size:9px;font-weight:500;letter-spacing:.16em;writing-mode:vertical-rl}
+.culture-art-caption{position:absolute;right:28px;bottom:18px;left:28px;display:flex;justify-content:space-between;color:#d8c59f;font-size:9px;letter-spacing:.1em}
+.culture-seal{position:absolute;right:clamp(16px,3vw,38px);bottom:30px;display:grid;place-content:center;width:54px;height:64px;border:1px solid #e4c88a;border-radius:4px;color:#e4c88a;font-family:"Noto Serif SC","Songti SC",serif;line-height:1.2;text-align:center;font-size:18px;font-weight:800;transform:rotate(5deg)}
+.culture-principle{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:22px 0 64px;padding:23px 30px;border:1px solid #e9dfca;border-radius:18px;background:linear-gradient(100deg,#f2eadb,#fffdf8 70%);box-shadow:0 12px 30px #433b2d08}
+.culture-principle>div{display:flex;align-items:center;gap:20px}
+.culture-principle-mark{color:#b18a52;font:64px/1 Georgia,serif}
+.culture-principle p{margin:0;color:#697773;font-family:"Noto Serif SC","Songti SC",serif;font-size:15px;line-height:1.9}
+.culture-principle strong{color:#263f39;font-weight:800}
+.culture-principle-side{color:#9a8a70;font-size:9px;letter-spacing:.13em;line-height:1.9;text-align:right}
+.culture-section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:21px}
+.culture-section-head .eyebrow,.culture-source-note .eyebrow{color:#a17b42}
+.culture-section-head h2{margin:8px 0;font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(25px,4vw,38px);line-height:1.35;color:#233c37}
+.culture-section-head p:not(.eyebrow){margin:0;color:#788681;font-size:12px}
+.culture-section-count{display:flex;flex-direction:column;align-items:flex-end;gap:7px;color:#948a78;font-size:10px;white-space:nowrap}
+.culture-section-count b{color:#a47c43;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em}
+.culture-chapter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.culture-chapter-card{position:relative;min-height:170px;padding:18px 17px;border:1px solid #e9e1d3;border-radius:16px;background:#fffdf8;color:#263e39;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.culture-chapter-card:hover{transform:translateY(-4px);border-color:#c6a66c;box-shadow:0 15px 32px #463b2a10}
+.culture-chapter-card.is-selected{border-color:#314e45;background:linear-gradient(145deg,#29473f,#1d3732);color:#fff8e9;box-shadow:0 14px 30px #29473f28}
+.culture-card-index{position:absolute;top:15px;right:16px;color:#b89a65;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.culture-card-tag{display:block;margin:0 0 19px;color:#9a8153;font-size:9px;letter-spacing:.1em}
+.culture-chapter-card.is-selected .culture-card-tag{color:#dcc58d}
+.culture-chapter-card strong{display:block;font-family:"Noto Serif SC","Songti SC",serif;font-size:19px;letter-spacing:.06em}
+.culture-card-stations{display:block;margin-top:10px;color:#858b81;font-size:9px}
+.culture-chapter-card.is-selected .culture-card-stations{color:#c5d0c8}
+.culture-card-arrow{position:absolute;right:16px;bottom:14px;color:#b18b51;font-size:14px}
+.culture-story{margin-top:18px;padding:clamp(20px,4vw,40px);border:1px solid #e9e0d1;border-radius:22px;background:#fffefa;box-shadow:0 20px 52px #383a300d}
+.culture-story-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #eee7dc}
+.culture-story-number{color:#ad8952;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em}
+.culture-story-header .eyebrow{margin:10px 0 5px;color:#928267}
+.culture-story-header h3{margin:0;color:#243d37;font-family:"Noto Serif SC","Songti SC",serif;font-size:30px;letter-spacing:.1em}
+.culture-story-stamp{display:grid;place-content:center;width:56px;height:64px;border:1px solid #b47a61;border-radius:4px;color:#a45f4a;font-family:"Noto Serif SC","Songti SC",serif;font-size:15px;font-weight:800;line-height:1.3;text-align:center;transform:rotate(3deg)}
+.culture-story-title{max-width:800px;margin:24px 0;color:#314941;font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(20px,3.2vw,31px);line-height:1.55;font-weight:700}
+.culture-story-route{padding:16px 18px;border-radius:14px;background:#f3eee4}
+.culture-route-label{display:block;margin-bottom:12px;color:#977a49;font-size:9px;letter-spacing:.12em}
+.culture-story-route>div{display:flex;flex-wrap:wrap;gap:8px}
+.culture-stop{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e4dac7;border-radius:999px;background:#fffdf8;color:#3b5149;font-size:10px}
+.culture-stop i{width:6px;height:6px;border-radius:50%;background:#a97849;box-shadow:0 0 0 3px #a9784918}
+.culture-three-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:26px}
+.culture-three-acts section{padding:0 23px;border-left:1px solid #e9e1d5}
+.culture-three-acts section:first-child{padding-left:0;border-left:0}
+.culture-three-acts section>span{color:#a28250;font-size:9px;letter-spacing:.08em}
+.culture-three-acts h4{margin:10px 0 8px;color:#29443d;font-family:"Noto Serif SC","Songti SC",serif;font-size:16px}
+.culture-three-acts p{margin:0;color:#737f79;font-size:11px;line-height:1.95}
+.culture-story-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:28px;padding-top:18px;border-top:1px solid #eee7dc;color:#958975;font-size:10px}
+.culture-story-footer>div{display:flex;gap:9px}
+.culture-story-footer a{padding:9px 12px;border:1px solid #dcd2c0;border-radius:999px;color:#39524a;text-decoration:none;font-size:10px}
+.culture-story-footer a:hover{border-color:#af8b54;background:#f4eddf}
+.culture-story-footer b{margin-left:8px;color:#aa8249}
+.culture-source-note{display:grid;grid-template-columns:54px 1fr;gap:17px;margin-top:48px;padding:24px;border:1px solid #e9e1d4;border-radius:18px;background:linear-gradient(120deg,#f4efe5,#fffdf8)}
+.culture-source-icon{display:grid;place-content:center;width:46px;height:46px;border:1px solid #c5a66f;border-radius:50%;color:#9c7840;font-family:"Noto Serif SC","Songti SC",serif;font-size:17px}
+.culture-source-note h2{margin:7px 0 9px;color:#314841;font-family:"Noto Serif SC","Songti SC",serif;font-size:17px}
+.culture-source-note p:not(.eyebrow){max-width:880px;margin:0;color:#78817a;font-size:10px;line-height:1.9}
+.culture-source-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.culture-source-links a{padding:8px 11px;border:1px solid #e4d9c6;border-radius:999px;background:#fffdfa;color:#52645a;text-decoration:none;font-size:9px}
+.culture-source-links a span{margin-left:7px;color:#aa8249}
+@media(max-width:900px){
+ .culture-page{padding:24px 16px 55px}
+ .culture-hero{grid-template-columns:1fr .82fr;gap:20px;min-height:470px;padding:38px 28px}
+ .culture-gate-art{min-height:340px}
+ .culture-chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .culture-chapter-card{min-height:145px}
+}
+@media(max-width:650px){
+ body:has(.culture-page) .topbar{width:calc(100% - 20px);margin-top:8px}
+ .culture-page{padding:18px 12px 42px}
+ .culture-hero{grid-template-columns:1fr;gap:20px;min-height:auto;padding:30px 22px 24px;border-radius:22px}
+ .culture-hero h1{font-size:clamp(38px,11vw,54px)}
+ .culture-overline{margin-top:17px}
+ .culture-lead{margin:15px 0 19px;font-size:12px}
+ .culture-gate-art{min-height:290px;margin:0 10px 22px;border-radius:150px 150px 18px 18px}
+ .culture-gate-art svg{max-width:330px}
+ .culture-seal{right:17px;bottom:18px;width:42px;height:50px;font-size:14px}
+ .culture-principle{align-items:flex-start;margin:13px 0 42px;padding:17px 14px;gap:12px}
+ .culture-principle>div{gap:10px}
+ .culture-principle-mark{font-size:45px}
+ .culture-principle p{font-size:12px}
+ .culture-principle-side{font-size:7px}
+ .culture-section-head{align-items:flex-start;flex-direction:column;margin-bottom:15px}
+ .culture-section-head h2{font-size:25px}
+ .culture-section-count{align-items:flex-start}
+ .culture-chapter-grid{gap:8px}
+ .culture-chapter-card{min-height:138px;padding:15px 12px;border-radius:13px}
+ .culture-card-tag{font-size:8px}
+ .culture-chapter-card strong{font-size:17px}
+ .culture-card-stations{font-size:8px;line-height:1.6}
+ .culture-story{margin-top:12px;padding:18px 14px;border-radius:17px}
+ .culture-story-header h3{font-size:25px}
+ .culture-story-title{font-size:20px}
+ .culture-story-route{padding:13px}
+ .culture-stop{padding:7px 9px;font-size:9px}
+ .culture-three-acts{grid-template-columns:1fr;gap:16px;margin-top:20px}
+ .culture-three-acts section,.culture-three-acts section:first-child{padding:0 0 0 13px;border-left:2px solid #d9c69e}
+ .culture-three-acts p{font-size:10px}
+ .culture-story-footer{align-items:flex-start;flex-direction:column;margin-top:20px}
+ .culture-story-footer>div{flex-wrap:wrap}
+ .culture-source-note{grid-template-columns:38px 1fr;gap:11px;margin-top:30px;padding:16px 13px}
+ .culture-source-icon{width:34px;height:34px;font-size:14px}
+ .culture-source-note h2{font-size:14px}
+ .culture-source-links a{font-size:8px}
+}
