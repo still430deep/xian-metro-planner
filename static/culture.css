@@ -22,8 +22,8 @@ body:has(.cx) .topbar{position:relative;top:auto;margin-top:12px;background:#fff
 .cx-pair a:last-child{background:#fff0f8d9}
 .cx-pair a:hover,.cx-list>a:hover,.cx-stop:hover{background:white;box-shadow:0 16px 42px #674f9426}
 .cx-list>a{display:flex;gap:24px;align-items:flex-start}
-.cx .station-logo-stamp{position:static;display:block;flex:none;width:68px;height:68px;padding:5px;border-radius:16px;background:white;transform:none}
-.cx .station-logo-stamp img{display:block;width:100%;height:100%;object-fit:contain}
+
+
 .cx.timeline .cx-list{grid-template-columns:1fr;position:relative;max-width:830px;margin:34px auto;padding-left:38px}
 .cx.timeline .cx-list:before{content:"";position:absolute;left:11px;top:44px;bottom:44px;width:3px;background:linear-gradient(#7699d7,#ce7ead)}
 .cx.timeline .cx-list>a:before{content:"";position:absolute;left:-35px;top:39px;width:12px;height:12px;border-radius:50%;background:#879ed1;border:4px solid white}
@@ -34,7 +34,7 @@ body:has(.cx) .topbar{position:relative;top:auto;margin-top:12px;background:#fff
 .cx article h1{font-size:clamp(28px,4vw,42px)}
 .cx article p{font-size:18px;line-height:2.1;margin:24px 0}
 .cx .cx-stop{background:#edf4ff;font-size:14px;padding:8px 15px 8px 8px;flex-wrap:wrap}
-.cx .cx-stop .station-logo-stamp{width:44px;height:44px}
+
 .cx details{border-radius:18px;padding:20px;background:linear-gradient(110deg,#e4efffc4,#ffe9f4db);margin-bottom:22px}
 .cx summary{cursor:pointer;font-weight:650;line-height:1.8}
 .cx summary span{display:block;font-size:13px;color:var(--pink);margin-top:5px}
@@ -45,5 +45,28 @@ body:has(.cx) .topbar{position:relative;top:auto;margin-top:12px;background:#fff
 .cx .cx-note{text-align:center;font-size:14px}
 @media(max-width:720px){
 .cx{padding:20px 10px 42px}.cx header,.cx-pair,.cx-list{grid-template-columns:1fr}.cx header svg{max-width:280px;margin:auto}.cx nav a{font-size:13px;padding:10px}
-.cx-pair a,.cx-list>a{padding:21px}.cx-list>a{flex-direction:column;gap:8px}.cx.timeline .cx-list{padding-left:28px}.cx.timeline .cx-list:before{left:7px}.cx.timeline .cx-list>a:before{left:-30px}.cx article p{font-size:16px}.cx .station-logo-stamp{width:55px;height:55px}.cx-turn{font-size:14px}
+.cx-pair a,.cx-list>a{padding:21px}.cx-list>a{flex-direction:column;gap:8px}.cx.timeline .cx-list{padding-left:28px}.cx.timeline .cx-list:before{left:7px}.cx.timeline .cx-list>a:before{left:-30px}.cx article p{font-size:16px}.cx-turn{font-size:14px}
 }
+.cx .cx-stop{padding:10px 16px}
+.cx .cx-tabs,.cx .cx-sources{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0;align-items:center}
+.cx .cx-tabs a,.cx .cx-next,.cx .cx-path,.cx .cx-options a{display:inline-block;background:#ffffffb0;border:1px solid #cbd8ef;border-radius:16px;padding:11px 16px;color:#405786;font-size:15px;line-height:1.65}
+.cx .cx-tabs a[aria-current=true],.cx .cx-tabs a:hover,.cx .cx-options a:hover,.cx .cx-path:hover,.cx .cx-next:hover{color:#fff;background:#915077;border-color:#915077}
+.cx .cx-letter{background:linear-gradient(130deg,#ffffffb8,#ffeaf480);padding:6px 24px;border-inline-start:3px solid #c383a5;border-radius:4px 18px 18px 4px;margin:20px 0}
+.cx .cx-letter p{font-family:var(--serif);letter-spacing:.03em}
+.cx article h2{margin-top:32px;scroll-margin:26px}
+.cx #view{scroll-margin:24px}
+.cx article .cx-note{font-size:14px;text-align:left;line-height:1.8}
+.cx details{margin-bottom:12px}
+.cx .cx-case{margin:28px 0;padding-top:22px;border-top:1px solid #ced9ee}
+.cx .cx-case h2,.cx #view h2{margin-top:10px}
+.cx .cx-case details{padding:14px 18px}
+.cx .cx-options{display:grid;gap:10px;margin:18px 0}
+.cx .cx-path{margin:5px 6px 5px 0}
+.cx .cx-next{display:block;margin:18px 0;text-align:right}
+.cx .cx-sources{border-top:1px solid #cfdaef;padding-top:20px;gap:10px 22px}
+.cx .cx-sources small{width:100%}
+.cx .cx-sources a{font-size:14px;font-weight:500}
+.cx .cx-turn a:hover,.cx .cx-sources a:hover{text-decoration:underline;color:#993f6d}
+.cx .cx-turn{font-size:15px;line-height:1.7}
+.cx a:focus-visible,.cx summary:focus-visible{outline:3px solid #724775;outline-offset:4px}
+@media(max-width:620px){.cx .cx-tabs{gap:7px}.cx .cx-tabs a{padding:9px 11px;font-size:14px}.cx .cx-letter{padding:2px 15px}.cx .cx-turn{gap:12px}.cx .cx-turn a:last-child{flex-basis:100%}.cx nav a{padding:10px 8px}}
