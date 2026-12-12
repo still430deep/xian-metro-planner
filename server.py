@@ -241,6 +241,7 @@ def render_timetable_page(line_query='1', station_query=''):
 
 
 from culture import render_culture_page
+import journey
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
@@ -259,6 +260,9 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         n = min(int(self.headers.get('Content-Length', '0')), 20000)
         form = parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'))
+        if urlsplit(self.path).path == '/station-guide/stamp':
+            journey.collect(self, form, LINES)
+            return
         if urlsplit(self.path).path == '/message':
             name = form.get('name', [''])[0].strip()[:24] or '西安乘客'
             message = form.get('message', [''])[0].strip()[:500]
@@ -280,8 +284,8 @@ class Handler(SimpleHTTPRequestHandler):
             html = html.replace('</head>', '<link rel="stylesheet" href="/static/culture.css?v=16-10"></head>')
         content = {'home': lambda: render_home(),
                    'planner': lambda: render_planner(start, end, selected),
-                   'lines': lambda: render_network_page(),
-                   'stations': lambda: render_station_page(),
+                   'lines': lambda: journey.render(view, self.path, self.headers, LINES, LINE_COLORS, render_station_logo),
+                   'stations': lambda: journey.render(view, self.path, self.headers, LINES, LINE_COLORS, render_station_logo),
                    'guestbook': lambda: render_guestbook_page(query, status),
                    'timetable': lambda: render_timetable_page(line_query, query),
                    'culture': lambda: render_culture_page(culture_kind, culture_chapter, LINES)}.get(view, lambda: render_home())()
@@ -327,7 +331,13 @@ class Handler(SimpleHTTPRequestHandler):
                 content = content.replace('<div class="page-intro">', '<div class="page-intro">'+scene+seal, 1)
             html = html.replace('</head>', '<link rel="stylesheet" href="/static/city.css?v=1"></head>')
             html = html.replace('<body>', f'<body class="city-page city-{theme}">'+frame, 1)
-            content += art('skyline','0 0 1320 180','city-horizon')
+            html = html.replace('</head>', '<link rel="stylesheet" href="/static/journey.css?v=1"></head>')
+            before, _, after = html.rpartition('<footer>')
+            if before and '</footer>' in after:
+                body_footer, _, end = after.partition('</footer>')
+                author = body_footer[body_footer.find('<div class="author-credit">'):] if '<div class="author-credit">' in body_footer else ''
+                credit = '<div class="fx-credit"><span>行西　／　' + caption + '</span>' + author + '</div>'
+                html = before + credit + journey.finish(theme) + end
         html=html.replace('{{TITLE}}', titles.get(view, titles['home']))
         html=html.replace('{{NAV_ITEMS}}', nav_html).replace('{{PAGE_CONTENT}}', content)
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
