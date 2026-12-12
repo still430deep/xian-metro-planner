@@ -296,6 +296,38 @@ class Handler(SimpleHTTPRequestHandler):
                   'lines': "线路网络 · 行西", 'stations': "逐站导览 · 行西", 'guestbook': "留言墙 · 行西", 'timetable': "首末班车查询 · 行西", 'culture': "地下长安 · 文化漫游 · 行西"}
         if view == 'culture':
             titles[view] = {'timeline':'长安时间卷轴','themes':'长安主题探索','home':'文化漫游'}[culture_kind] + ' · 行西'
+        if view != 'home':
+            theme = culture_kind if view == 'culture' and culture_kind != 'home' else view
+            left, right, caption = {
+                'planner': ('compass', 'ticket', '驿路长安'),
+                'lines': ('map', 'bell', '盛唐城图'),
+                'stations': ('tower', 'fan', '长安漫步'),
+                'timetable': ('sun', 'moon', '晨钟暮鼓'),
+                'guestbook': ('letter', 'goose', '雁传尺素'),
+                'culture': ('bell', 'mirror', '千年长安'),
+                'timeline': ('scroll', 'tower', '岁月长河'),
+                'themes': ('bowl', 'lantern', '长安市井'),
+            }[theme]
+
+            def art(name, box='0 0 200 175', cls=''):
+                return f'<svg class="xian-art {cls}" viewBox="{box}" aria-hidden="true" focusable="false"><use href="/static/xian-city.svg#xx-{name}"/></svg>'
+
+            edge_left = art('branch', '0 -8 136 124', 'sprig') + art(left, cls='keepsake') + art('cloud', '0 0 120 42', 'mist')
+            edge_right = art('birds', '0 -2 72 36', 'flight') + art(right, cls='keepsake') + art('branch', '0 -8 136 124', 'sprig')
+            petals = '<i class="petal"></i>' * 3
+            frame = f'<div class="city-frame" aria-hidden="true"><div>{edge_left}{petals}</div><div>{edge_right}{petals}</div></div>'
+            scene = art(theme+'-scene','0 0 427 206','intro-art')
+            seal = f'<span class="city-seal" aria-hidden="true"><i>{caption[2:]}</i><i>{caption[:2]}</i></span>'
+            if view == 'culture':
+                content = content.replace('<nav aria-label="文化漫游">', '<div class="cx-ribbon">'+art(left)+'<nav aria-label="文化漫游">', 1)
+                content = content.replace('</nav>', '</nav>'+art(right)+'</div>', 1)
+                content = content.replace('<article>', '<article><div class="reading-plate">'+seal+scene+'</div>', 1)
+                content = content.replace('<header><div>', '<header><div>'+seal, 1)
+            else:
+                content = content.replace('<div class="page-intro">', '<div class="page-intro">'+scene+seal, 1)
+            html = html.replace('</head>', '<link rel="stylesheet" href="/static/city.css?v=1"></head>')
+            html = html.replace('<body>', f'<body class="city-page city-{theme}">'+frame, 1)
+            content += art('skyline','0 0 1320 180','city-horizon')
         html=html.replace('{{TITLE}}', titles.get(view, titles['home']))
         html=html.replace('{{NAV_ITEMS}}', nav_html).replace('{{PAGE_CONTENT}}', content)
         body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
