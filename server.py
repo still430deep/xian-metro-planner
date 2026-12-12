@@ -277,14 +277,14 @@ class Handler(SimpleHTTPRequestHandler):
         selected = selected or []
         culture_kind = {'/culture/timeline':'timeline', '/culture/themes':'themes'}.get(urlsplit(self.path).path.rstrip('/'), 'home')
         if view == 'culture':
-            html = html.replace('</head>', '<link rel="stylesheet" href="/static/culture.css?v=1"></head>')
+            html = html.replace('</head>', '<link rel="stylesheet" href="/static/culture.css?v=16-10"></head>')
         content = {'home': lambda: render_home(),
                    'planner': lambda: render_planner(start, end, selected),
                    'lines': lambda: render_network_page(),
                    'stations': lambda: render_station_page(),
                    'guestbook': lambda: render_guestbook_page(query, status),
                    'timetable': lambda: render_timetable_page(line_query, query),
-                   'culture': lambda: render_culture_page(culture_kind, culture_chapter, LINES, render_station_logo)}.get(view, lambda: render_home())()
+                   'culture': lambda: render_culture_page(culture_kind, culture_chapter, LINES)}.get(view, lambda: render_home())()
         nav = [('/', '首页', 'home'), ('/planner', '路线查询', 'planner'),
                ('/lines', '线路网络', 'lines'), ('/station-guide', '逐站导览', 'stations'),
                ('/guestbook', '留言墙', 'guestbook'), ('/timetable', '首末班车', 'timetable'), ('/culture', '文化漫游', 'culture')]
